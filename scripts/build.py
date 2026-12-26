@@ -79,6 +79,8 @@ def landing_comparison(lang):
     records = {(r['app'], r['fixture']): r for r in data['measurements']
                if r.get('selectedForComparison', data.get('complete', False)) and r['cacheState'] == 'warm'}
     home = '/mdvu/' + ('ru/' if lang == 'ru' else '')
+    published = STUDY['release']['macOSUniversalInstalledBytes']/1048576
+
     def row(label, values):
         return '<tr><th scope="row">'+escape(label)+'</th>'+''.join('<td>'+v+'</td>' for v in values)+'</tr>'
 
@@ -111,8 +113,8 @@ def landing_comparison(lang):
             '<div class="table-scroll" tabindex="0" role="region" aria-label="'+t('Application comparison', 'Сравнение приложений')+'">'
             '<table class="landing-table"><thead><tr>'+''.join('<th scope="col"><strong>'+h+'</strong></th>' for h in headings)+'</tr></thead><tbody>'+''.join(rows)+'</tbody></table></div>'
             '<p class="comparison-note">'+t(
-                'RAM on Light. MDVu times are the fastest of three warm starts. MDVu 0.7.0 was measured on M4 Pro on 27 December 2026 at SVG readiness in WebKit. Earlier runs on M1 used screen frames (6 December for 0.6.0, 19 October for other apps).',
-                'Память на файле Light. Для MDVu указано лучшее время из трёх тёплых запусков. Версию 0.7.0 проверили 27 декабря 2026 года на M4 Pro по готовности SVG в WebKit. На M1 время определяли по кадрам экрана (0.6.0 — 6 декабря, остальные приложения — 19 октября).')
+                f'RAM on Light, best of three warm starts for MDVu. The 0.7.0 test build ran on M4 Pro (27 December 2026, WebKit readiness). The published Universal app occupies {published:.2f} MiB. Earlier M1 runs used screen frames (6 December for 0.6.0, 19 October for other apps).',
+                f'Память на файле Light, для MDVu — лучший из трёх тёплых запусков. В строке 0.7.0 указаны данные тестовой сборки на M4 Pro (27 декабря 2026 года, готовность в WebKit). Релизная сборка Universal занимает {published:.2f} МиБ. На M1 время определяли по кадрам экрана (0.6.0 — 6 декабря, остальные — 19 октября).')
             +f' <a href="{STUDY_URL}">'+t('Results', 'Результаты')+' ↗</a></p>'
             '</section>')
 
@@ -160,7 +162,12 @@ def observations(lang, study):
         html += '<p class="comparison-note">'+t(
             'Memory from the first scroll pass per file and cache state. RAM includes WebKit and helpers. Medians at 7–8 s from launch and 5–10 s after the last line. The four input files match the December 6 series byte for byte.',
             'Память измерена на первом проходе каждого файла в каждом режиме. В расход памяти включены WebKit и вспомогательные процессы. Приведены медианы через 7–8 с после запуска и через 5–10 с после последней строки. Все четыре файла побайтно совпадают с серией 6 декабря.')+'</p>'
-        return html + '<div class="sources"><a href="'+STUDY_URL+'">'+t('Measurements (JSON)', 'Результаты (JSON)')+' ↓</a></div>'
+        installed = study['release']['macOSUniversalInstalledBytes']/1048576
+        html += '<p class="comparison-note">'+t(
+            f'The table uses the test build above. The published Universal app occupies {installed:.2f} MiB.',
+            f'В таблице приведены данные тестовой сборки. Релизная сборка Universal занимает {installed:.2f} МиБ.')+'</p>'
+        return (html + '<div class="sources"><a href="'+STUDY_URL+'">'+t('Measurements (JSON)', 'Результаты (JSON)')+' ↓</a>'
+                '<a href="'+study['release']['manifest']+'">'+t('Release manifest (JSON)', 'Манифест релиза (JSON)')+' ↓</a></div>')
     html += '<p class="comparison-note">'+t('Matching document hashes. Fresh processes, empty SVG cache for cold starts, populated cache for warm starts. RAM includes macOS-attributed WebKit and helper processes. After EOF is the median 5–10 seconds after reaching the final document marker. This series scrolls in the reader with overlapping viewports. Historical peaks used a native scroll helper on a different macOS version.', 'Контрольные суммы документов совпадают. Для холодного запуска — новый процесс и пустой кеш SVG, для тёплого — заполненный кеш. RAM включает процессы WebKit и службы, отнесённые macOS к приложению. После конца файла указана медиана за 5–10 секунд после достижения конечного маркера. В этой серии просмотр прокручивался участками с перекрытием. Исторический замер пика использовал нативную прокрутку на другой версии macOS.')+'</p>'
     html += '<p class="comparison-note">'+t('Mermaid timing shows the median and range of three fresh process starts per cache state. Light timing shows the compositor frame interval. Other RAM figures come from one observed pass per document and cache state.', 'Для времени Mermaid приведены медиана и диапазон трёх новых запусков в каждом состоянии кеша. Для Light показан интервал между кадрами. Остальные цифры RAM получены в одном проходе на документ и состояние кеша.')+'</p>'
     empty = data['noDocument']

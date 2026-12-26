@@ -233,6 +233,7 @@ for lang in ('en','ru'):
                 else f"MDVu {current['version']} benchmarks") in source
         assert f"/commit/{current['commit']}" in source
         assert study_url in page.links and f"MDVu {study['version']}" in source
+        assert study['release']['manifest'] in page.links
         assert f"/commit/{study['commit']}" in source
         assert current['releaseManifest'] in page.links and verification_url in page.links
     else:
@@ -406,6 +407,13 @@ for suffix, package in current['packages'].items():
     assert package['name'] == f"mdvu-{current['version']}-{suffix}"
     assert package['bytes'] > 0 and re.fullmatch('[0-9a-f]{64}', package['sha256'])
 stable = json.loads((ROOT/'mdvu/data/release.json').read_text())
+published = study['release']
+assert published['version'] == study['version'] and re.fullmatch('[a-f0-9]{40}', published['commit'])
+assert published['manifest'] == f"https://github.com/stpork/mdvu/releases/download/v{study['version']}/release-manifest.json"
+assert published['macOSUniversalInstalledBytes'] > 0 and len(published['packages']) == 6
+if stable['version'] == published['version']:
+    assert {p['name']: (p['bytes'], p['sha256']) for p in published['packages']} == {
+        p['url'].split('/')[-1]: (p['bytes'], p['sha256']) for p in stable['packages'].values()}
 if stable['version'] == current['version']:
     assert {k: v['bytes'] for k, v in current['packages'].items()} == {k: v['bytes'] for k, v in stable['packages'].items()}
 assert all(gallery_data[key] == study['macOS'][key] for key in ('binarySha256', 'coreSha256'))

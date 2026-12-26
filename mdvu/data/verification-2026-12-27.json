@@ -478,5 +478,44 @@
     "scroll": "Steps of 79% of the viewport height with two animation frames between steps. Confirm the last marker and end position three times.",
     "build": "0.7.0 engine at the recorded commit, before the package version bump. Developer ID signed and notarized Universal app. Installed size and timing describe this binary."
   },
-  "version": "0.7.0"
+  "version": "0.7.0",
+  "release": {
+    "version": "0.7.0",
+    "commit": "c9b106192e245ed160fe07f3ab8325b51e81c4a5",
+    "packages": [
+      {
+        "name": "mdvu-0.7.0-macos.dmg",
+        "bytes": 4998070,
+        "sha256": "b3c5f492ba2eb72f83b4859de5ee39d77e7d15352e35899b0228c3b77ce41c55"
+      },
+      {
+        "name": "mdvu-0.7.0-macos-arm64.zip",
+        "bytes": 3437023,
+        "sha256": "d150887dc6dff0352836135790528e81a3846827e693de230e5caf8618e5f488"
+      },
+      {
+        "name": "mdvu-0.7.0-macos-universal.zip",
+        "bytes": 4496692,
+        "sha256": "357471226c2218f437709c9e75a1bee326b304686e046cbcfcb19812d378aaea"
+      },
+      {
+        "name": "mdvu-0.7.0-macos-x86_64.zip",
+        "bytes": 3557948,
+        "sha256": "d3c53b040ee84a3f7fcb5bc0cbde586e55ee27c39296cf3c8e93cdf39b8e4cb2"
+      },
+      {
+        "name": "mdvu-0.7.0-windows-x86_64.msi",
+        "bytes": 4427776,
+        "sha256": "9b5fcd0b0fb3940c53de1cfed5db36058d8352e2de27ff44936601015cb90b57"
+      },
+      {
+        "name": "mdvu-0.7.0-windows-x86_64.zip",
+        "bytes": 3989889,
+        "sha256": "32c9975f9d0104f80878f94cddeebceab7c8d213da4e5371f2c6d6ddf45b7077"
+      }
+    ],
+    "manifest": "https://github.com/stpork/mdvu/releases/download/v0.7.0/release-manifest.json",
+    "macOSUniversalInstalledBytes": 6989176,
+    "macOSUniversalBinarySha256": "2178b970c76d29793f56987d622af9d2dd4a83135622e470ab8b17f143179fd2"
+  }
 }
