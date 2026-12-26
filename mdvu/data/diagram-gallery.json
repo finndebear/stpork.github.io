@@ -1,0 +1,1298 @@
+{
+  "binarySha256": "f439b24102fab280f82f2fc9f96d788a556f1d7d98c64677bf3057d0f746c6fb",
+  "coreSha256": "4909c68518559c0f8f60625dc39d481d420ba19936ab4bba184e3fd5eee8cdba",
+  "cases": [
+    {
+      "id": "D001",
+      "engine": "Mermaid",
+      "title": {
+        "en": "Flowchart",
+        "ru": "Блок-схема"
+      },
+      "source": "flowchart LR\n    Author[\"Author / Reviewer\"] --> Repo[\"Content Repository\"]\n    Repo --> CI[\"Validation & Build\"]\n    CI --> Publish[\"Publication Service\"]\n    Publish --> Search[(\"Search Index\")]\n    Publish --> CDN[\"Artifact / CDN\"]\n    Reader[\"Reader\"] --> Web[\"Web / Desktop Viewer\"]\n    Web --> Search\n    Web --> CDN\n    Admin[\"Platform Operator\"] --> Observe[\"Observability\"]\n    CI --> Observe\n    Publish --> Observe\n    Web --> Observe",
+      "language": "mermaid",
+      "width": 1016.0,
+      "height": 338.27,
+      "svg": "/mdvu/assets/diagrams/D001.svg",
+      "sourceSha256": "2f7d46752d0aead5ebd930a80035e81205d611da43ad04ae9424d649185b12bf",
+      "nativeSvgSha256": "a5a780f994d278948d01be888868a162ed1ed644c2df45c62e128796a95b8d3b",
+      "svgSha256": "8130d57db2312d0de7530e8a39474a09ce1ac22b6f35a4e478142d19418fc160"
+    },
+    {
+      "id": "D002",
+      "engine": "Mermaid",
+      "title": {
+        "en": "C4 · Context",
+        "ru": "C4 · Контекст"
+      },
+      "source": "C4Context\n    title GKDP System Context\n    Person(author, \"Author\", \"Creates and reviews technical content\")\n    Person(reader, \"Reader\", \"Browses and searches published knowledge\")\n    Person(operator, \"Operator\", \"Runs and monitors the platform\")\n    System(gkdp, \"GKDP\", \"Publishes and serves versioned technical knowledge\")\n    System_Ext(idp, \"Identity Provider\", \"Authentication and group membership\")\n    System_Ext(git, \"Git Hosting\", \"Source repository and pull requests\")\n    System_Ext(obs, \"Observability Platform\", \"Metrics, logs and traces\")\n    Rel(author, git, \"Commits and reviews\", \"Git/HTTPS\")\n    Rel(git, gkdp, \"Triggers publication\", \"Webhook/API\")\n    Rel(reader, gkdp, \"Reads and searches\", \"HTTPS\")\n    Rel(gkdp, idp, \"Authenticates users\", \"OIDC\")\n    Rel(operator, obs, \"Investigates health\")\n    Rel(gkdp, obs, \"Exports telemetry\")",
+      "language": "mermaid",
+      "width": 1464.0,
+      "height": 723.26,
+      "svg": "/mdvu/assets/diagrams/D002.svg",
+      "sourceSha256": "f0779e32f32482c716ca31fb15b6abc9d48dbd82c22b854854b5be5c50a099d3",
+      "nativeSvgSha256": "8bb507767860c69c92a17c21b4c1416394f3c79323260de80ea62364b7af85e9",
+      "svgSha256": "96909d1fab63173ad72c61391119c885f6d94c9b85faeddffccacf5f47ce3270"
+    },
+    {
+      "id": "D003",
+      "engine": "Mermaid",
+      "title": {
+        "en": "Requirements",
+        "ru": "Требования"
+      },
+      "source": "requirementDiagram\n    direction LR\n    functionalRequirement rendering {\n      id: \"FR-01\"\n      text: \"Render Markdown and Mermaid content\"\n      risk: high\n      verifymethod: test\n    }\n    functionalRequirement unicode {\n      id: \"FR-03\"\n      text: \"Preserve multilingual UTF-8 content\"\n      risk: high\n      verifymethod: test\n    }\n    performanceRequirement navigation {\n      id: \"NFR-01\"\n      text: \"Keep navigation responsive on large normal documents\"\n      risk: medium\n      verifymethod: demonstration\n    }\n    element viewer {\n      type: application\n      docref: \"mdvu-light-validation.md\"\n    }\n    viewer - satisfies -> rendering\n    viewer - satisfies -> unicode\n    viewer - satisfies -> navigation",
+      "language": "mermaid",
+      "width": 910.42,
+      "height": 648.0,
+      "svg": "/mdvu/assets/diagrams/D003.svg",
+      "sourceSha256": "908799bc41206a6d874d41facd55678b9b12f7bfb1c7865847503337036d1ab3",
+      "nativeSvgSha256": "25dd799d7d4dd283ed90c1fa22e638cafcbe9764c94f4d18a9058815a336adf5",
+      "svgSha256": "f14c8fc6f4e593f509304c5ac61c84c1c9c529c1e4979e0f9189fe7932d162ba"
+    },
+    {
+      "id": "D004",
+      "engine": "Mermaid",
+      "title": {
+        "en": "Quadrant chart",
+        "ru": "Квадрантная диаграмма"
+      },
+      "source": "quadrantChart\n    title Delivery choices: value versus operational cost\n    x-axis Lower user value --> Higher user value\n    y-axis Lower operating cost --> Higher operating cost\n    quadrant-1 Strategic capabilities\n    quadrant-2 Expensive specialists\n    quadrant-3 Defer or simplify\n    quadrant-4 Efficient foundations\n    Search indexing: [0.88, 0.55]\n    Offline cache: [0.72, 0.45]\n    Rich custom themes: [0.45, 0.60]\n    Content validation: [0.84, 0.30]",
+      "language": "mermaid",
+      "width": 514,
+      "height": 500,
+      "svg": "/mdvu/assets/diagrams/D004.svg",
+      "sourceSha256": "d7921b1af942743132e97711e4074d85dcc2ed26d2a3507a94495d06b580a7a0",
+      "nativeSvgSha256": "df7cbb2ca5a8ff65cbb1b522a532a4a41f7752462a9ee0f18d4f60aebbeec65c",
+      "svgSha256": "992d06dd3c4e1cb18797c5d3f9b0a2c9a0a3ca618be42b72eb7c01f51a053337"
+    },
+    {
+      "id": "D005",
+      "engine": "Mermaid",
+      "title": {
+        "en": "C4 · Containers",
+        "ru": "C4 · Контейнеры"
+      },
+      "source": "C4Container\n    title GKDP Container View\n    Person(author, \"Author\")\n    Person(reader, \"Reader\")\n    System_Boundary(gkdp, \"GKDP\") {\n      Container(pipeline, \"Publication Pipeline\", \"CI\", \"Validates and packages content\")\n      Container(api, \"Knowledge API\", \"HTTP service\", \"Serves metadata, documents and search\")\n      Container(indexer, \"Indexer\", \"Worker\", \"Builds search documents\")\n      ContainerDb(store, \"Artifact Store\", \"Object storage\", \"Versioned Markdown and assets\")\n      ContainerDb(search, \"Search Index\", \"Search engine\", \"Full-text index\")\n      Container(viewer, \"Viewer\", \"Desktop/Web\", \"Renders Markdown and Mermaid\")\n    }\n    Rel(author, pipeline, \"Publishes via repository\")\n    Rel(pipeline, store, \"Writes immutable artifacts\")\n    Rel(pipeline, indexer, \"Queues indexing\")\n    Rel(indexer, search, \"Updates index\")\n    Rel(reader, viewer, \"Reads\")\n    Rel(viewer, api, \"Queries\")\n    Rel(api, store, \"Reads documents\")\n    Rel(api, search, \"Searches\")",
+      "language": "mermaid",
+      "width": 1564.0,
+      "height": 1094.68,
+      "svg": "/mdvu/assets/diagrams/D005.svg",
+      "sourceSha256": "c454c796720c81080004b878bc05452038faa50f35ef0d8040d39867796baabd",
+      "nativeSvgSha256": "31d38c1ddf5e43bfea40fac1f0f796b9383b8e8ad6c249575020023f27d58a39",
+      "svgSha256": "8ddc057c552faebdc1ee50d402848a98dccfe021675b5322330fab8e8de325f9"
+    },
+    {
+      "id": "D006",
+      "engine": "Mermaid",
+      "title": {
+        "en": "C4 · Components",
+        "ru": "C4 · Компоненты"
+      },
+      "source": "C4Component\n    title Viewer Components\n    Container(viewer, \"Viewer\", \"Desktop/Web\", \"Displays knowledge\")\n    ContainerDb(cache, \"Local Cache\", \"SQLite/files\", \"Stores metadata and rendered fragments\")\n    Container_Boundary(core, \"Rendering Core\") {\n      Component(loader, \"Document Loader\", \"I/O\", \"Loads UTF-8 content\")\n      Component(parser, \"Markdown Parser\", \"Parser\", \"Creates block structure\")\n      Component(mermaid, \"Mermaid Adapter\", \"JavaScript\", \"Creates diagram SVG\")\n      Component(nav, \"Navigation Index\", \"In-memory\", \"Headings and anchors\")\n      Component(search, \"Local Search\", \"Index\", \"Searches cached content\")\n    }\n    Rel(viewer, loader, \"Open document\")\n    Rel(loader, parser, \"Parse text\")\n    Rel(parser, mermaid, \"Render diagram blocks\")\n    Rel(parser, nav, \"Build heading map\")\n    Rel(viewer, search, \"Search\")\n    Rel(loader, cache, \"Read/write\")",
+      "language": "mermaid",
+      "width": 1564.0,
+      "height": 997.23,
+      "svg": "/mdvu/assets/diagrams/D006.svg",
+      "sourceSha256": "fb69d30d351ea2e448cc83be9af74065bad34cf180622f86badb3a8cc710949e",
+      "nativeSvgSha256": "79722bdf2e174d6edfcd5620fac7b4446ccbde8c18fd73a05839de8ef1eb7ceb",
+      "svgSha256": "4fe5deb30a550dbcdfcbcbe3e8dad14c213235a19d0cb7405a3878d64e3d4bc0"
+    },
+    {
+      "id": "D007",
+      "engine": "Mermaid",
+      "title": {
+        "en": "Architecture",
+        "ru": "Архитектура"
+      },
+      "source": "architecture-beta\n    group client(cloud)[Client]\n    group platform(cloud)[Knowledge Platform]\n    service user(internet)[Reader] in client\n    service viewer(server)[Viewer] in client\n    service api(server)[Knowledge API] in platform\n    service store(disk)[Artifact Store] in platform\n    service index(database)[Search Index] in platform\n    user:R --> L:viewer\n    viewer:R --> L:api\n    api:B --> T:store\n    api:R --> L:index",
+      "language": "mermaid",
+      "width": 935.38,
+      "height": 463.2,
+      "svg": "/mdvu/assets/diagrams/D007.svg",
+      "sourceSha256": "b7c2f767be3cfcd117ac98359e0ff734762a2bdadde9bb6933b0bb0caaef9f5d",
+      "nativeSvgSha256": "be332ec420152f089bbf2146f16d6084b6c495292da45a926940d924c383ae31",
+      "svgSha256": "0ce576902b17446e629e8402f87ee0f7cba603b4a5544e80393a8ed3d89bcc61"
+    },
+    {
+      "id": "D008",
+      "engine": "Mermaid",
+      "title": {
+        "en": "Entity relationships",
+        "ru": "Связи сущностей"
+      },
+      "source": "erDiagram\n    COLLECTION ||--o{ DOCUMENT : contains\n    DOCUMENT ||--o{ RELEASE : publishes\n    RELEASE ||--o{ ASSET : references\n    RELEASE ||--|| MANIFEST : has\n    RELEASE ||--o{ SEARCH_RECORD : produces\n    COLLECTION {\n      string id PK\n      string name\n      string default_locale\n    }\n    DOCUMENT {\n      string id PK\n      string path\n      string title\n    }\n    RELEASE {\n      string id PK\n      string document_id FK\n      string git_sha\n      datetime published_at\n    }\n    ASSET {\n      string id PK\n      string media_type\n      string sha256\n    }\n    MANIFEST {\n      string release_id PK\n      string content_sha256\n      string renderer_version\n    }\n    SEARCH_RECORD {\n      string release_id FK\n      string locale\n      string text\n    }",
+      "language": "mermaid",
+      "width": 776.08,
+      "height": 1045.75,
+      "svg": "/mdvu/assets/diagrams/D008.svg",
+      "sourceSha256": "500b9ca325f16afac7751d4fb962aefdfb1e0888157534e0457a02e1fb5ed119",
+      "nativeSvgSha256": "1ce83ceedf12d3c9911c2fe28d5b833cc25063f18720a7d94e057496363c0b68",
+      "svgSha256": "83375a3528e824e581de9e9ac60222b1aa6e13d41ba6bbce9bb99ac83e7af142"
+    },
+    {
+      "id": "D009",
+      "engine": "Mermaid",
+      "title": {
+        "en": "Sankey diagram",
+        "ru": "Диаграмма Санкея"
+      },
+      "source": "sankey\n    Source Markdown,Validation,100\n    Validation,Published Artifact,82\n    Validation,Rejected Change,18\n    Published Artifact,Search Index,45\n    Published Artifact,Client Cache,37\n    Search Index,Reader Discovery,45\n    Client Cache,Reader Open,37",
+      "language": "mermaid",
+      "width": 620,
+      "height": 420,
+      "svg": "/mdvu/assets/diagrams/D009.svg",
+      "sourceSha256": "8dc5b1a5841d7aaba299107c9dad9b2dec67f293ce31b15df9384c43c2fab4f2",
+      "nativeSvgSha256": "d46605d5a0f11f6c16cbb83d0fc4e2fd25f13fbbfa3c5c4a0a266e27d0a4867b",
+      "svgSha256": "64a23132924d9100234fcd97fd621ac157d9efb19a9ff60da5c5d819bbf2d328"
+    },
+    {
+      "id": "D010",
+      "engine": "Mermaid",
+      "title": {
+        "en": "Sequence diagram",
+        "ru": "Диаграмма последовательности"
+      },
+      "source": "sequenceDiagram\n    autonumber\n    actor Reader\n    participant Viewer\n    participant API\n    participant Search\n    participant Store\n    Reader->>Viewer: Search \"identity federation\"\n    Viewer->>API: GET /search?q=identity+federation\n    API->>Search: Query index\n    Search-->>API: Ranked results\n    API-->>Viewer: Result metadata\n    Reader->>Viewer: Open result\n    Viewer->>API: GET document release\n    API->>Store: Read immutable artifact\n    Store-->>API: Markdown + manifest\n    API-->>Viewer: UTF-8 document\n    Viewer-->>Reader: Render text and diagrams",
+      "language": "mermaid",
+      "width": 1231.0,
+      "height": 725.0,
+      "svg": "/mdvu/assets/diagrams/D010.svg",
+      "sourceSha256": "eb9db310a8000dbf6579df60edb1d781d2d346a05974d4b9985b0307cac27b71",
+      "nativeSvgSha256": "90a7e6c275ddfeb69dc1e29e53b55ce793f9abae4ee40d13e9128727b6aae73c",
+      "svgSha256": "08c754fb53ebd3e753e2eb5672a27d8a42c5994451def7aa046984a1d8d31ff8"
+    },
+    {
+      "id": "D011",
+      "engine": "Mermaid",
+      "title": {
+        "en": "State diagram",
+        "ru": "Диаграмма состояний"
+      },
+      "source": "stateDiagram-v2\n    [*] --> Draft\n    Draft --> Review : pull request opened\n    Review --> Rejected : policy failure\n    Rejected --> Draft : author updates\n    Review --> Approved : review + checks pass\n    Approved --> Published : signed publication job\n    Published --> Superseded : newer release\n    Superseded --> Archived : retention transition\n    Archived --> [*]",
+      "language": "mermaid",
+      "width": 389.93,
+      "height": 884.0,
+      "svg": "/mdvu/assets/diagrams/D011.svg",
+      "sourceSha256": "541391d68958afc9c8806778559b54708711c25a491ea933fd46466ed1728042",
+      "nativeSvgSha256": "9e127bac5b9b777ac6c697c20661feadf608fb0caeb62ff007b096df4e3b0152",
+      "svgSha256": "e50a90d96ff113595f7129a4fadf9d11aca8a0a6e40f0336bdf4d1f57e7b259d"
+    },
+    {
+      "id": "D012",
+      "engine": "Mermaid",
+      "title": {
+        "en": "Ishikawa diagram",
+        "ru": "Диаграмма Исикавы"
+      },
+      "source": "ishikawa-beta\n    Rendering Incident\n      Content\n        Unsupported syntax\n        Unsafe HTML\n      Runtime\n        Mermaid version mismatch\n        Font fallback\n      Delivery\n        Partial artifact upload\n        Stale cache\n      Operations\n        Missing alert\n        Insufficient diagnostics",
+      "language": "mermaid",
+      "width": 466.45,
+      "height": 579.72,
+      "svg": "/mdvu/assets/diagrams/D012.svg",
+      "sourceSha256": "4580aa2dba4129a32cea5ed7b5aa19ab498e5f1107aa3314cee75e2401f156c0",
+      "nativeSvgSha256": "c2ee811748c0f646929eb5dc3c1e8cee1c4b16c635d1d6483b1d1d0cc4feaefd",
+      "svgSha256": "c16e8626ecb6078e4be91f627ba1ddda8ba31382bd1219d52652402974ce1870"
+    },
+    {
+      "id": "D013",
+      "engine": "Mermaid",
+      "title": {
+        "en": "C4 · Dynamic view",
+        "ru": "C4 · Динамика"
+      },
+      "source": "C4Dynamic\n    title Reader opens a document\n    Container(ui, \"Viewer\", \"Desktop/Web\", \"Displays the document\")\n    Container_Boundary(core, \"Rendering Core\") {\n      Component(parser, \"Markdown Parser\", \"Parser\", \"Builds block model\")\n      Component(renderer, \"Mermaid Renderer\", \"JavaScript\", \"Builds SVG\")\n    }\n    Rel(ui, parser, \"1. Parse Markdown\")\n    Rel(parser, renderer, \"2. Render Mermaid blocks\")\n    Rel(renderer, ui, \"3. Return SVG\")",
+      "language": "mermaid",
+      "width": 932.0,
+      "height": 770.06,
+      "svg": "/mdvu/assets/diagrams/D013.svg",
+      "sourceSha256": "5f2e12bcf7fc91ef3bfbcadb5f5ea0c583bde491cd0954ff68c0245bad906e26",
+      "nativeSvgSha256": "16d660f34d91fa83023b12cb59767db0c880019b68abfb75c1872f7608921c34",
+      "svgSha256": "5a483907bfb3f957adc1d42e10f9e1c76ddd6c936b8d0cad046d30a1cd510642"
+    },
+    {
+      "id": "D014",
+      "engine": "Mermaid",
+      "title": {
+        "en": "ZenUML sequence",
+        "ru": "Последовательность ZenUML"
+      },
+      "source": "zenuml\n    @Actor Reader\n    Reader->Viewer: open(document)\n    Viewer->Parser: parse(markdown)\n    if(hasDiagrams) {\n      Viewer->Mermaid: render(diagrams)\n      Mermaid->Viewer: svg\n    }\n    Viewer->Reader: display(document)",
+      "language": "mermaid",
+      "width": 555,
+      "height": 424,
+      "svg": "/mdvu/assets/diagrams/D014.svg",
+      "sourceSha256": "8f2886d0539f062c5845b0c9772ed7550a106f5ef7431342a3ffcbf8d7e52811",
+      "nativeSvgSha256": "a0e057a9e283a653017c9ded92cbf3f72f063e633b2700f9dac50a2101b5c51a",
+      "svgSha256": "05b6aaa4ea96d45876d7b18bd027868c8fd3d55d3add684fc24751c2a7eee10d"
+    },
+    {
+      "id": "D015",
+      "engine": "Mermaid",
+      "title": {
+        "en": "Swimlanes",
+        "ru": "Дорожки процесса"
+      },
+      "source": "swimlane-beta LR\n    subgraph Author[Author]\n      A[Edit Markdown]\n      D[Address review]\n    end\n    subgraph Platform[Platform]\n      B[Validate]\n      C[Publish]\n    end\n    subgraph Reader[Reader]\n      E[Open release]\n    end\n    A --> B\n    B --> D\n    D --> B\n    B --> C\n    C --> E",
+      "language": "mermaid",
+      "width": 719.33,
+      "height": 640.0,
+      "svg": "/mdvu/assets/diagrams/D015.svg",
+      "sourceSha256": "992ce1d54c210a01147e58628308ae25cba136f5b13929c64c609de36ae3afed",
+      "nativeSvgSha256": "3bc06ef040df83bdae78ea3c4f0d2b62584fceac11eccb1a2767b3a99ade3bb6",
+      "svgSha256": "08954523f6636b023645a1cacd80558c75defdb8511c0e11aab0c6a11e70ae73"
+    },
+    {
+      "id": "D016",
+      "engine": "Mermaid",
+      "title": {
+        "en": "C4 · Deployment",
+        "ru": "C4 · Развёртывание"
+      },
+      "source": "C4Deployment\n    title GKDP Deployment\n    Deployment_Node(cloud, \"Cloud Region\", \"Managed platform\") {\n      Deployment_Node(app, \"Application Cluster\", \"Containers\") {\n        Container(api, \"Knowledge API\", \"Service\", \"Metadata and content API\")\n        Container(indexer, \"Indexer\", \"Worker\", \"Search indexing\")\n      }\n      Deployment_Node(data, \"Data Services\", \"Managed\") {\n        ContainerDb(store, \"Artifact Store\", \"Object storage\", \"Published content\")\n        ContainerDb(search, \"Search\", \"Search engine\", \"Indexes\")\n      }\n    }\n    Deployment_Node(mac, \"Reader Device\", \"macOS\") {\n      Container(viewer, \"Viewer\", \"Native app\", \"Markdown + Mermaid rendering\")\n    }\n    Rel(viewer, api, \"HTTPS\")\n    Rel(api, store, \"Read\")\n    Rel(api, search, \"Query\")\n    Rel(indexer, search, \"Write\")",
+      "language": "mermaid",
+      "width": 1448.0,
+      "height": 883.08,
+      "svg": "/mdvu/assets/diagrams/D016.svg",
+      "sourceSha256": "f1a229b855b61043d13b3666f724536f2e2a1d4a26436caeb4a06976bd079c16",
+      "nativeSvgSha256": "c1ee7f1a78465ba43df7237424300c25dc2b9b16b11247d9301f81ea9328f92f",
+      "svgSha256": "1ebfe1dc3567cc74959a1824abe6200a403e440615913d8b494aaf69a3960568"
+    },
+    {
+      "id": "D017",
+      "engine": "Mermaid",
+      "title": {
+        "en": "Gantt chart",
+        "ru": "Диаграмма Ганта"
+      },
+      "source": "gantt\n    title Example release train\n    dateFormat YYYY-MM-DD\n    axisFormat %d %b\n    section Content\n    Draft documentation      :done, a1, 2026-09-01, 2d\n    Technical review         :done, after a1, 1d\n    Localization             :active, 2026-09-03, 2d\n    section Engineering\n    Renderer validation      :done, b1, 2026-09-02, 2d\n    Package release          :2026-09-04, 1d\n    section Release\n    Publish                  :milestone, 2026-09-05, 0d\n    Observe                  :2026-09-05, 2d",
+      "language": "mermaid",
+      "width": 930,
+      "height": 268,
+      "svg": "/mdvu/assets/diagrams/D017.svg",
+      "sourceSha256": "ff8ff57deb00ddc759c9a849ea37c3f3d7965ee4923f0ea2c6e72943969f0994",
+      "nativeSvgSha256": "1d85f1af591074976c946bedeab48ae150e48f39029953c5bd7a5a2b0b7a3c4e",
+      "svgSha256": "a6ec755d56fc864bd65afdce7a1448401d62002c68140c828e17b55e83bc492e"
+    },
+    {
+      "id": "D018",
+      "engine": "Mermaid",
+      "title": {
+        "en": "Git graph",
+        "ru": "Граф Git"
+      },
+      "source": "gitGraph\n    commit id: \"baseline\"\n    branch feature/docs\n    checkout feature/docs\n    commit id: \"update handbook\"\n    commit id: \"add diagrams\"\n    checkout main\n    merge feature/docs\n    commit id: \"release metadata\" tag: \"v1.4.0\"\n    branch hotfix/link\n    checkout hotfix/link\n    commit id: \"fix link\"\n    checkout main\n    merge hotfix/link tag: \"v1.4.1\"",
+      "language": "mermaid",
+      "width": 512.38,
+      "height": 269.37,
+      "svg": "/mdvu/assets/diagrams/D018.svg",
+      "sourceSha256": "5e0fff2d8635876fa08ee1c800c709447ad30866df71409f7442d967d498a678",
+      "nativeSvgSha256": "1b04d1516e11107711e014ea5117cc666e34bc2c6de082bc3925ecc53895e578",
+      "svgSha256": "707312c8778620a8be0a0db67b57643ec00307cae725d7f7090f4e62492c9d60"
+    },
+    {
+      "id": "D020",
+      "engine": "Mermaid",
+      "title": {
+        "en": "XY chart",
+        "ru": "График XY"
+      },
+      "source": "xychart\n    title \"Typical document-open latency\"\n    x-axis [\"1k lines\", \"3k lines\", \"6k lines\", \"10k lines\", \"15k lines\"]\n    y-axis \"milliseconds\" 0 --> 800\n    bar \"cold\" [90, 170, 290, 460, 680]\n    line \"warm\" [55, 90, 145, 240, 360]",
+      "language": "mermaid",
+      "width": 720,
+      "height": 520,
+      "svg": "/mdvu/assets/diagrams/D020.svg",
+      "sourceSha256": "6f35026584cc228a2b0b833bb1a9fa1907a966d9f227d8115855585244121a2e",
+      "nativeSvgSha256": "b7ef26f2cbad45f20064454b13ec4c0a1b25ee15ba24d3f53dad4e2486473d73",
+      "svgSha256": "4c9fa96ad877df88d69f078fa9a1b26140d4e86738865cf6b5076ba453a98768"
+    },
+    {
+      "id": "D021",
+      "engine": "Mermaid",
+      "title": {
+        "en": "Radar chart",
+        "ru": "Лепестковая диаграмма"
+      },
+      "source": "radar-beta\n    title Viewer validation coverage\n    axis md[\"Markdown\"], mm[\"Mermaid\"], uc[\"Unicode\"], nav[\"Navigation\"], code[\"Code\"], rtl[\"RTL\"]\n    curve light[\"Light fixture\"]{90, 90, 85, 90, 85, 80}\n    curve smoke[\"Tiny smoke test\"]{55, 35, 30, 50, 35, 15}\n    min 0\n    max 100\n    ticks 5",
+      "language": "mermaid",
+      "width": 723,
+      "height": 713,
+      "svg": "/mdvu/assets/diagrams/D021.svg",
+      "sourceSha256": "70725c20c58854a46860509a02b11a825acf18955c77ddc5def695e3539ba546",
+      "nativeSvgSha256": "ba65b6374bfec0f1201fde3e52efa16b2ad0a50e91af8530be3b43375c4a40b1",
+      "svgSha256": "a197ccc95b5f85fedcac3b789e655c33c8b3d1b1d7c7f18da77be2d204f62e06"
+    },
+    {
+      "id": "D022",
+      "engine": "Mermaid",
+      "title": {
+        "en": "Timeline",
+        "ru": "Временная шкала"
+      },
+      "source": "timeline\n    title GKDP capability roadmap\n    2026 Q3 : Stable Markdown viewer\n            : Mermaid baseline coverage\n    2026 Q4 : Offline collections\n            : Improved accessibility\n    2027 Q1 : Cross-document references\n            : Search ranking improvements\n    2027 Q2 : Policy-aware collections\n            : Localization workflow automation",
+      "language": "mermaid",
+      "width": 1190.0,
+      "height": 586.42,
+      "svg": "/mdvu/assets/diagrams/D022.svg",
+      "sourceSha256": "79549bb8ecb53c87f0d1c0439aca8778f9ba786bfd51d4a3c814a534b4c29038",
+      "nativeSvgSha256": "e34dc2973c768dc185124a6e6efcb513ad459805342b059d67f5c6400a932821",
+      "svgSha256": "d4ab718fc9323678995627acbd479fb75fad2a970b6745d2c892caecb8414175"
+    },
+    {
+      "id": "D023",
+      "engine": "Mermaid",
+      "title": {
+        "en": "Kanban board",
+        "ru": "Канбан-доска"
+      },
+      "source": "kanban\n  Backlog\n    task1[Cross-document backlinks]\n    task2[Additional locale QA]\n  In Progress\n    task3[Offline cache improvements]\n  Review\n    task4[Accessibility audit]\n  Done\n    task5[Immutable release manifest]\n    task6[Mermaid rendering bridge]",
+      "language": "mermaid",
+      "width": 835.0,
+      "height": 196.0,
+      "svg": "/mdvu/assets/diagrams/D023.svg",
+      "sourceSha256": "2421db6ca54b707f646df3f960973bffd3d41cdb6446dcf26c2130dc4cc215bc",
+      "nativeSvgSha256": "ae6080645d53e94de424f8146473796f87a211e0ffde63ec93e69dcdedd798a9",
+      "svgSha256": "85b46fd05aa6e59637a94db54d0d0649b95b34cd023387bbea3a0bb0252b863e"
+    },
+    {
+      "id": "D024",
+      "engine": "Mermaid",
+      "title": {
+        "en": "Mind map",
+        "ru": "Карта мыслей"
+      },
+      "source": "mindmap\n  root((Knowledge Platform))\n    Authoring\n      Markdown\n      Mermaid\n      Reviews\n    Publication\n      Validation\n      Versioning\n      Indexing\n    Consumption\n      Navigation\n      Search\n      Offline cache\n    Operations\n      Metrics\n      Logs\n      Recovery",
+      "language": "mermaid",
+      "width": 765.3,
+      "height": 475.02,
+      "svg": "/mdvu/assets/diagrams/D024.svg",
+      "sourceSha256": "cb47cac88f69f23c514fd1002b7a3d9791c34ef7502d4d2dcaf0e9c1a2eade63",
+      "nativeSvgSha256": "d30816156fb20634a131c18db52d82fe8042d4471643ac5f9bfe6f97ad839d67",
+      "svgSha256": "f1cbd518151033a01ddc5d320e3f1df199f5c8699af2f3fb096bd07b86721e97"
+    },
+    {
+      "id": "D025",
+      "engine": "Mermaid",
+      "title": {
+        "en": "Treemap",
+        "ru": "Древовидная карта"
+      },
+      "source": "treemap-beta\n    \"Knowledge Platform\"\n      \"Authoring\"\n        \"Markdown\": 25\n        \"Review\": 10\n      \"Publication\"\n        \"Validation\": 20\n        \"Indexing\": 15\n      \"Consumption\"\n        \"Viewer\": 20\n        \"Search\": 10",
+      "language": "mermaid",
+      "width": 996.0,
+      "height": 371.0,
+      "svg": "/mdvu/assets/diagrams/D025.svg",
+      "sourceSha256": "4508705629f371d74faab6924b023760f60b0b7c5b0a3dcd7050c7139e67e684",
+      "nativeSvgSha256": "515614c03144d6c1798c7f75d0d4ca5528f5fc05ce6507bc9b6bf43a98ea3fb3",
+      "svgSha256": "029149f13a5ebc254919f427113453f7239706f54ab816286b2f1103bd3f1a11"
+    },
+    {
+      "id": "D027",
+      "engine": "Mermaid",
+      "title": {
+        "en": "Class diagram",
+        "ru": "Диаграмма классов"
+      },
+      "source": "classDiagram\n    class Document {\n      +String id\n      +String title\n      +String locale\n      +List~Block~ blocks\n      +render()\n    }\n    class Block {\n      <<interface>>\n      +render()\n    }\n    class MarkdownBlock\n    class MermaidBlock {\n      +String source\n      +renderSvg()\n    }\n    Document \"1\" *-- \"1..*\" Block\n    Block <|.. MarkdownBlock\n    Block <|.. MermaidBlock",
+      "language": "mermaid",
+      "width": 374.38,
+      "height": 659.0,
+      "svg": "/mdvu/assets/diagrams/D027.svg",
+      "sourceSha256": "f48eef567b058b8343e325a5a70e6dcf2d285a7e719b1f76743ee585c97407d9",
+      "nativeSvgSha256": "03d065a828d98d1d582a2ddbf42b87bb31bbe53cad89de06981078cd8ed76325",
+      "svgSha256": "a9c7b3f9bf7a5e9aa3eec78e0aa0b32c2b376a0d8f7dd9f8f5c8c4976e0540e6"
+    },
+    {
+      "id": "D028",
+      "engine": "Mermaid",
+      "title": {
+        "en": "User journey",
+        "ru": "Путь пользователя"
+      },
+      "source": "journey\n    title Reader opens a newly published handbook\n    section Discover\n      Search topic: 4: Reader\n      Review result list: 4: Reader\n    section Read\n      Open document: 5: Reader\n      Navigate headings: 5: Reader\n      Inspect diagram: 4: Reader\n    section Reuse\n      Copy link: 5: Reader\n      Save offline: 4: Reader",
+      "language": "mermaid",
+      "width": 1700.0,
+      "height": 540.0,
+      "svg": "/mdvu/assets/diagrams/D028.svg",
+      "sourceSha256": "51922f573e4f291f2aaae0fccfcdc43b73f3b1bd11d26585b79a73dfce01a207",
+      "nativeSvgSha256": "26db0bc1a9726336114d7fcbf8c25b809bc5069710bc75591df08c9361cccfe7",
+      "svgSha256": "82918038e187abff39985336733f4d4195b00069c482000a5c0f01c0226cb61a"
+    },
+    {
+      "id": "D029",
+      "engine": "Mermaid",
+      "title": {
+        "en": "Pie chart",
+        "ru": "Круговая диаграмма"
+      },
+      "source": "pie showData title Example document block mix\n    \"Prose\" : 55\n    \"Tables and lists\" : 15\n    \"Code\" : 12\n    \"Mermaid\" : 18",
+      "language": "mermaid",
+      "width": 665.19,
+      "height": 458,
+      "svg": "/mdvu/assets/diagrams/D029.svg",
+      "sourceSha256": "ee11fa4d338a7c3712c53d2979343ec7773eab373b92f4abe53d1cae3cc93547",
+      "nativeSvgSha256": "38a516553dc722a5cf712f94e8713c7dff603f695b354baf4b058127a481453e",
+      "svgSha256": "e8e45cd83d220506400f0729efa1c7b862fe230b243189ed12fa4dbe220bdeca"
+    },
+    {
+      "id": "D030",
+      "engine": "Mermaid",
+      "title": {
+        "en": "Block diagram",
+        "ru": "Диаграмма блоков"
+      },
+      "source": "block-beta\n    columns 4\n    A[\"Source\"] B(\"Parser\") C((\"Renderer\")) D[(\"Cache\")]\n    A --> B\n    B --> C\n    C --> D",
+      "language": "mermaid",
+      "width": 353.56,
+      "height": 87.23,
+      "svg": "/mdvu/assets/diagrams/D030.svg",
+      "sourceSha256": "fdfb8ed21029cfe7faadaa29152b7cc61761fee0245e4dc1ce5f1361cf450406",
+      "nativeSvgSha256": "c14d65e69d622865b4a7605643f3909dc9fc2f69a0a730f2ec0e0f631878443b",
+      "svgSha256": "dfa7db3337d20d85acd03cec232c1a7b1e6cf306737b63fafe5ff711b63286e8"
+    },
+    {
+      "id": "D031",
+      "engine": "Mermaid",
+      "title": {
+        "en": "Packet layout",
+        "ru": "Структура пакета"
+      },
+      "source": "packet\n    title Simplified content envelope\n    0-7: \"Version\"\n    8-15: \"Flags\"\n    16-31: \"Header length\"\n    32-63: \"Document ID hash\"\n    64-95: \"Content length\"\n    96-127: \"Checksum\"",
+      "language": "mermaid",
+      "width": 1035,
+      "height": 241,
+      "svg": "/mdvu/assets/diagrams/D031.svg",
+      "sourceSha256": "b6e3b33cbeab5257a7b236590cf54da8118e6b46eb5f2a94527286d7ca3cef64",
+      "nativeSvgSha256": "16ebf53dd15943243e626e0df5dd7158de01e976aa6761ae61c54b3916102d65",
+      "svgSha256": "f470075a01077a58bfebdf3b2e035762757014fe5704f3b744917e1b296f51b0"
+    },
+    {
+      "id": "D032",
+      "engine": "Mermaid",
+      "title": {
+        "en": "Event modeling",
+        "ru": "Моделирование событий"
+      },
+      "source": "eventmodeling\n    tf 01 ui Editor\n    tf 02 cmd PublishDocument\n    tf 03 evt DocumentPublished\n    tf 04 rmo PublishedDocument\n    tf 05 ui Viewer",
+      "language": "mermaid",
+      "width": 1092.0,
+      "height": 470.0,
+      "svg": "/mdvu/assets/diagrams/D032.svg",
+      "sourceSha256": "773e0c6544623c944a02650a8e32a70d0515515ec522f19c3e1490513ec6f2fa",
+      "nativeSvgSha256": "03c29e0217bd8bd3222bc99da2ee83e5652d10ed2e7164d1c369617e2a277eee",
+      "svgSha256": "d7be5598c0107dff27b807661e67cb52cce77c644b40757d41c56c5a94ff40b3"
+    },
+    {
+      "id": "D033",
+      "engine": "Mermaid",
+      "title": {
+        "en": "Tree view",
+        "ru": "Дерево"
+      },
+      "source": "treeView-beta\n    ├── docs/\n    │   ├── architecture.md\n    │   ├── security.md\n    │   └── operations.md\n    ├── diagrams/\n    │   └── platform.mmd\n    ├── assets/\n    │   └── logo.svg\n    └── README.md",
+      "language": "mermaid",
+      "width": 176.45,
+      "height": 292.94,
+      "svg": "/mdvu/assets/diagrams/D033.svg",
+      "sourceSha256": "f5672f63db9ec1ab8016a721ea73adf95ffa72990eea4e45dc8b51eb789b2202",
+      "nativeSvgSha256": "55f28a04cdbf46f495b73ea86d717bddf08b5723423f5a9cbe82e935b2e62e46",
+      "svgSha256": "1c77aa283768d2186eb10e469c60300a9171f697807fb362bae540dade9b453b"
+    },
+    {
+      "id": "D034",
+      "engine": "Mermaid",
+      "title": {
+        "en": "Venn diagram",
+        "ru": "Диаграмма Венна"
+      },
+      "source": "venn-beta\n    title \"Viewer compatibility\"\n    set Markdown[\"Markdown\"]:80\n    set Mermaid[\"Mermaid\"]:70\n    set Unicode[\"Unicode\"]:90\n    union Markdown,Mermaid[\"Fenced diagrams\"]:25\n    union Mermaid,Unicode[\"Unicode labels\"]:20\n    union Markdown,Unicode[\"Multilingual prose\"]:35\n    union Markdown,Mermaid,Unicode[\"Production document\"]:15",
+      "language": "mermaid",
+      "width": 800,
+      "height": 466,
+      "svg": "/mdvu/assets/diagrams/D034.svg",
+      "sourceSha256": "aa13ecdaee533119ff94435b1aa9690b8ad580229db90d94627d92b942b613cc",
+      "nativeSvgSha256": "50e112ca0dc002ce166857014fc7a330de200e26a49acbda6e72631cfee50e9e",
+      "svgSha256": "9afd48ed21acac4724e9e85a15a39f32c86f5308dce1b98f3150be89c4ae4b9b"
+    },
+    {
+      "id": "D035",
+      "engine": "Mermaid",
+      "title": {
+        "en": "Wardley map",
+        "ru": "Карта Уордли"
+      },
+      "source": "wardley-beta\n    title Knowledge Delivery Stack\n    size [900, 520]\n    evolution Genesis@0.25 -> Custom@0.5 -> Product@0.75 -> Commodity@1.0\n    anchor Reader [0.95, 0.90]\n    component \"Viewer\" [0.80, 0.65] (build)\n    component \"Markdown parser\" [0.62, 0.85] (buy)\n    component \"Mermaid renderer\" [0.55, 0.76] (buy)\n    component \"Unicode fonts\" [0.35, 0.95] (market)\n    Reader -> \"Viewer\"\n    \"Viewer\" -> \"Markdown parser\"\n    \"Viewer\" -> \"Mermaid renderer\"\n    \"Mermaid renderer\" -> \"Unicode fonts\"",
+      "language": "mermaid",
+      "width": 920,
+      "height": 540,
+      "svg": "/mdvu/assets/diagrams/D035.svg",
+      "sourceSha256": "629c801374371d4c0b01ad5df1bbec912b70ad5bf27ee38355ec93938efcbf09",
+      "nativeSvgSha256": "75b68d3a073afeb2dca3f4849a227b81ac56f6a3bbe5c72448ee4e948a2b2750",
+      "svgSha256": "9f3ec0bd396f6f4963496ec691daba2aefa53610ad703ce35987e1583f5e5a31"
+    },
+    {
+      "id": "D036",
+      "engine": "Mermaid",
+      "title": {
+        "en": "Cynefin framework",
+        "ru": "Модель Cynefin"
+      },
+      "source": "cynefin-beta\n    title Documentation Platform Problems\n    complex\n      \"Mixed bidi rendering\"\n      \"Unexpected content interaction\"\n    complicated\n      \"SVG performance profiling\"\n      \"Search ranking tuning\"\n    clear\n      \"Broken relative link\"\n      \"Missing asset\"\n    chaotic\n      \"Renderer process crash\"\n    confusion\n      \"Unclassified failure\"",
+      "language": "mermaid",
+      "width": 880.0,
+      "height": 680.0,
+      "svg": "/mdvu/assets/diagrams/D036.svg",
+      "sourceSha256": "e8c4381b9fa0b003ff435a44bc8a59d621dbf53e7050290143728b87ce135f09",
+      "nativeSvgSha256": "e43f8c9be450c5c6206c6f4e5b486419e4946fc4e35b1fd11bfd3237c813904b",
+      "svgSha256": "e46ef5560680ed9b43d2785b5a9f3a71301d8568aa506b5cc0fb8d548748e21d"
+    },
+    {
+      "id": "D038",
+      "engine": "PlantUML",
+      "title": {
+        "en": "Sequence diagram",
+        "ru": "Диаграмма последовательности"
+      },
+      "source": "@startuml\ntitle Publication sequence — Русский / 中文 / العربية 🚀\nautonumber\nactor Reader\nparticipant Viewer\nparticipant \"Knowledge API\" as API\ndatabase Cache\nReader -> Viewer : Open document\nactivate Viewer\nViewer -> API : GET /document\nactivate API\nalt cached\n  API -> Cache : lookup(id)\n  Cache --> API : Markdown\nelse not cached\n  API -> API : load immutable release\nend\nAPI --> Viewer : UTF-8 Markdown\nViewer --> Reader : Rendered document ✅\ndeactivate API\ndeactivate Viewer\nnote over Viewer,API\n  Unicode: ÅÄÖ · Русский · 中文 · العربية · 日本語\nend note\n@enduml",
+      "language": "plantuml",
+      "width": 550.0,
+      "height": 532.0,
+      "svg": "/mdvu/assets/diagrams/D038.svg",
+      "sourceSha256": "8aeb7c49a7b1cf0479220b7c936636c753d8040d721cb3b1b3f12447521cd0e7",
+      "nativeSvgSha256": "77902250500cc20e6b942269b92baad3a2da4aa0f487cfc43d46b6e5dae9c091",
+      "svgSha256": "af365deb242ef5df15f6b57a79ed28119bbb1436fd32ef672174ff291b63dc27"
+    },
+    {
+      "id": "D039",
+      "engine": "PlantUML",
+      "title": {
+        "en": "Use cases",
+        "ru": "Варианты использования"
+      },
+      "source": "@startuml\nleft to right direction\nactor Reader\nactor Author\nrectangle \"mdvu\" {\n  usecase \"Open Markdown\" as UC1\n  usecase \"Navigate headings\" as UC2\n  usecase \"Render diagrams\" as UC3\n  usecase \"Search document\" as UC4\n}\nReader --> UC1\nReader --> UC2\nReader --> UC4\nAuthor --> UC1\nUC1 .> UC3 : <<include>>\n@enduml",
+      "language": "plantuml",
+      "width": 342.0,
+      "height": 350.0,
+      "svg": "/mdvu/assets/diagrams/D039.svg",
+      "sourceSha256": "635df32526b2358e1d1f3e93b8debaadc37dc2d74fc32a90e0212bb4d1b1ce85",
+      "nativeSvgSha256": "beaedca4f2c58e2bd831eaaf99eb2ad77c31c625e311a203187eb4b91a433712",
+      "svgSha256": "b97f625780fd224b2a837541221ef2a301b460378f1c8d0a8a46e6a24002543e"
+    },
+    {
+      "id": "D040",
+      "engine": "PlantUML",
+      "title": {
+        "en": "Class diagram",
+        "ru": "Диаграмма классов"
+      },
+      "source": "@startuml\ninterface Renderer<T> {\n  +render(source: T): String\n}\nabstract class Block {\n  +language: String\n}\nclass MermaidBlock\nclass PlantUMLBlock\nclass Document {\n  +id: String\n  +title: String\n}\nRenderer <|.. MermaidBlock\nRenderer <|.. PlantUMLBlock\nBlock <|-- MermaidBlock\nBlock <|-- PlantUMLBlock\nDocument \"1\" *-- \"1..*\" Block\n@enduml",
+      "language": "plantuml",
+      "width": 358.0,
+      "height": 329.0,
+      "svg": "/mdvu/assets/diagrams/D040.svg",
+      "sourceSha256": "1f9df099566f811cac047a3f4804a2072f734891a7a3a0a9a003dd5d3873f5e5",
+      "nativeSvgSha256": "50556e372de4bbe6b8f9dcfa9e1ca5ded155bc8b28428d625a3da9e404729a1c",
+      "svgSha256": "a1b698a574e7c486e4b4232f34119a13a55f373b21d732ee7f5073bf1c34b88f"
+    },
+    {
+      "id": "D041",
+      "engine": "PlantUML",
+      "title": {
+        "en": "Object diagram",
+        "ru": "Диаграмма объектов"
+      },
+      "source": "@startuml\nobject document {\n  id = \"architecture/overview\"\n  locale = \"fi-FI\"\n  title = \"Arkkitehtuuri\"\n}\nobject release {\n  version = \"2026.09\"\n  immutable = true\n}\nobject manifest {\n  encoding = \"UTF-8\"\n  diagrams = \"Mermaid + PlantUML\"\n}\ndocument --> release\nrelease --> manifest\n@enduml",
+      "language": "plantuml",
+      "width": 244.0,
+      "height": 333.0,
+      "svg": "/mdvu/assets/diagrams/D041.svg",
+      "sourceSha256": "8bfcb2303b3581f3f8cf3a4ea8f29b11f51269618597bfac2fe92a2243e5592c",
+      "nativeSvgSha256": "b7bc4bc3e71a44aa84f49856ff0ffb35898a22db57388560aab9bee1be9b3bff",
+      "svgSha256": "89dd69277755f5e6af63daf2bd15a5b29192dcff3ce6a9155b8fc9261ae11d06"
+    },
+    {
+      "id": "D042",
+      "engine": "PlantUML",
+      "title": {
+        "en": "Activity · current syntax",
+        "ru": "Активности · современный синтаксис"
+      },
+      "source": "@startuml\nstart\n:Open Markdown file;\nif (front matter present?) then (yes)\n  :Parse metadata;\nendif\n:Parse Markdown blocks;\nif (diagram block?) then (yes)\n  :Dispatch to diagram renderer;\nelse (no)\n  :Render native Markdown;\nendif\n:Build navigation index;\nstop\n@enduml",
+      "language": "plantuml",
+      "width": 364.0,
+      "height": 503.0,
+      "svg": "/mdvu/assets/diagrams/D042.svg",
+      "sourceSha256": "c3cdc1909503cd0395f4cef4dea08fcbb29666bdf461b85cd428be092eaefae1",
+      "nativeSvgSha256": "e65f540345e110b1eef2cb4e94df81252f6ec7c6401cc15677211194b18357d1",
+      "svgSha256": "832ebf27b81863f7bd9263e3a30fd45efab19ca686c56cc97117de478392bf4e"
+    },
+    {
+      "id": "D043",
+      "engine": "PlantUML",
+      "title": {
+        "en": "Activity · legacy syntax",
+        "ru": "Активности · классический синтаксис"
+      },
+      "source": "@startuml\n(*) --> \"Open document\"\n--> \"Parse Markdown\"\nif \"Has diagrams?\" then\n  -->[yes] \"Render diagrams\"\n  --> \"Display\"\nelse\n  ->[no] \"Display\"\nendif\n--> (*)\n@enduml",
+      "language": "puml",
+      "width": 231.0,
+      "height": 476.0,
+      "svg": "/mdvu/assets/diagrams/D043.svg",
+      "sourceSha256": "bc9445d22e65e604b5847664edf0d16aff6d6d6b652ab7382ab6e967463b320a",
+      "nativeSvgSha256": "bdfb92b8a63efa4318ffdcb26a23d136a1726ac8509aa704a0735f09e0a7ed0d",
+      "svgSha256": "d66ad37f155f424ea2a74e0ea44a6c0252a1e53d0059a43e9263983f8298378f"
+    },
+    {
+      "id": "D044",
+      "engine": "PlantUML",
+      "title": {
+        "en": "Component diagram",
+        "ru": "Диаграмма компонентов"
+      },
+      "source": "@startuml\npackage \"Viewer\" {\n  [Document Loader] as Loader\n  [Markdown Parser] as Parser\n  [Navigation Index] as Nav\n  [Diagram Router] as Router\n}\ncomponent \"Mermaid 11.17.2\" as Mermaid\ncomponent \"PlantUML 1.2026.7\" as PUML\nLoader --> Parser\nParser --> Nav\nParser --> Router\nRouter --> Mermaid\nRouter --> PUML\n@enduml",
+      "language": "plantuml",
+      "width": 452.0,
+      "height": 414.0,
+      "svg": "/mdvu/assets/diagrams/D044.svg",
+      "sourceSha256": "3c1c8612d327155ae4c919c5cc1a0705e65721b3135eb37d263f7674cb2d2305",
+      "nativeSvgSha256": "ca3960ad25ed5bd86b852ba9b72e04cd33a0eb14d0ad44759582b6d8ed32d3c0",
+      "svgSha256": "0436a042e6d48c7535d5abad53581cf655c61d074da6a0afb94ac2e83204ac9c"
+    },
+    {
+      "id": "D045",
+      "engine": "PlantUML",
+      "title": {
+        "en": "Deployment diagram",
+        "ru": "Диаграмма развёртывания"
+      },
+      "source": "@startuml\nnode \"Desktop\" as desktop {\n  artifact \"test-complete.md\" as doc\n  component \"mdvu\" as viewer\n}\nnode \"Diagram Runtime\" as runtime {\n  component \"Mermaid\" as mermaid\n  component \"PlantUML\" as plantuml\n}\ndatabase \"Local cache\" as cache\ndoc --> viewer\nviewer --> mermaid\nviewer --> plantuml\nviewer --> cache\n@enduml",
+      "language": "plantuml",
+      "width": 403.0,
+      "height": 353.0,
+      "svg": "/mdvu/assets/diagrams/D045.svg",
+      "sourceSha256": "617a02bf4f33494d859c4a53b3fcf13d197bd26bc26c6b01911cc53eebd5cac0",
+      "nativeSvgSha256": "488d87176017b9891585dad4668ffcb4f30b13685e6736962a5d64adeb023fd2",
+      "svgSha256": "3b95ae8fe83c4423a1a86d4a35d33ce0258032f2535e8c38c50b737c6f4bae28"
+    },
+    {
+      "id": "D046",
+      "engine": "PlantUML",
+      "title": {
+        "en": "State diagram",
+        "ru": "Диаграмма состояний"
+      },
+      "source": "@startuml\n[*] --> Loading\nLoading --> Ready : parsed\nLoading --> Error : invalid input\nReady --> Rendering : diagram pending\nRendering --> Ready : diagram complete\nRendering --> Error : renderer failure\nError --> Ready : recoverable block skipped\nReady --> Closed\nClosed --> [*]\n@enduml",
+      "language": "plantuml",
+      "width": 622.0,
+      "height": 526.0,
+      "svg": "/mdvu/assets/diagrams/D046.svg",
+      "sourceSha256": "1cc31f5415de30239480a585255de5ee0d94807d4280818fdbee1c14702e68d6",
+      "nativeSvgSha256": "a64527ca65bd729abd60a8d60a8c04aafdc344a85646e3b033f138b83ddf791f",
+      "svgSha256": "ce49c5a7f6dab9022c0b7b77ec4f921125a03b5f08524dc1cd1f7610c451aade"
+    },
+    {
+      "id": "D047",
+      "engine": "PlantUML",
+      "title": {
+        "en": "Timing diagram",
+        "ru": "Временная диаграмма"
+      },
+      "source": "@startuml\nrobust \"Viewer\" as V\nconcise \"Reader\" as R\n@0\nR is Idle\nV is Loading\n@100\nR is Waiting\nV is Parsing\n@220\nV is Rendering\n@420\nV is Ready\nR is Reading\n@700\nR is Idle\n@enduml",
+      "language": "plantuml",
+      "width": 1886.0,
+      "height": 194.0,
+      "svg": "/mdvu/assets/diagrams/D047.svg",
+      "sourceSha256": "241a3d263f7076f8415c5cfa3570eaebc26c760e014603be36a08f708f859852",
+      "nativeSvgSha256": "28b1714ca3568709f717180ee728ed3d7759fe1ee970f3ac709b4b49a4d8ea4b",
+      "svgSha256": "8e737e7cf8e50e7ecbe903f85b6e0c268b504af9d9a0b16a31106c439ef637dd"
+    },
+    {
+      "id": "D048",
+      "engine": "PlantUML",
+      "title": {
+        "en": "JSON data",
+        "ru": "Данные JSON"
+      },
+      "source": "@startjson\n{\n  \"document\": {\n    \"id\": \"unicode-demo\",\n    \"title\": \"Русский / 中文 / العربية 🚀\",\n    \"locales\": [\"en\", \"fi\", \"ru\", \"zh-CN\", \"ar\"],\n    \"valid\": true\n  }\n}\n@endjson",
+      "language": "plantuml",
+      "width": 471,
+      "height": 121,
+      "svg": "/mdvu/assets/diagrams/D048.svg",
+      "sourceSha256": "3e67eb2d3d28445599157bb2c88dcf44816aa9d695afb0cdec8d5efc04e3c7a7",
+      "nativeSvgSha256": "8c95ff3d7cb5af23a766dfc0ab03c4dcb4628c8f940108f486928a512898a39e",
+      "svgSha256": "79aeed099ffd12b00603979d6e5b5bb00f1b25305aa599a0c3a38d97d4a0493e"
+    },
+    {
+      "id": "D049",
+      "engine": "PlantUML",
+      "title": {
+        "en": "YAML data",
+        "ru": "Данные YAML"
+      },
+      "source": "@startyaml\ndocument:\n  id: unicode-demo\n  title: \"Åä Русский 中文 العربية 🚀\"\n  locales:\n    - en\n    - fi\n    - ru\n    - zh-CN\n    - ar\n  valid: true\n@endyaml",
+      "language": "plantuml",
+      "width": 476,
+      "height": 121,
+      "svg": "/mdvu/assets/diagrams/D049.svg",
+      "sourceSha256": "ffa17698bcf11b5f823a018f5c313a63045e9c95e861e2d4139569a35c639d08",
+      "nativeSvgSha256": "c8bdcb024fbf00326fc8b2d4d68be6223a419d177f325ba9acb6a5ae5716fe78",
+      "svgSha256": "994f91dc6022fbf6afbd0ef120aedf386a54cc63f4320ec277e4de63bebf2cb0"
+    },
+    {
+      "id": "D050",
+      "engine": "PlantUML",
+      "title": {
+        "en": "EBNF grammar",
+        "ru": "Грамматика EBNF"
+      },
+      "source": "@startebnf\ntitle Compact Markdown heading grammar\nheading = atx_heading | setext_heading;\natx_heading = \"#\", {\"#\"}, \" \", text;\nsetext_heading = text, (\"=\" | \"-\");\ntext = ? Unicode text ?;\n@endebnf",
+      "language": "plantuml",
+      "width": 305,
+      "height": 413,
+      "svg": "/mdvu/assets/diagrams/D050.svg",
+      "sourceSha256": "2736a039c1a77710568f497bb82e4e75decad2df276029edc8032702724624c7",
+      "nativeSvgSha256": "734c89c30dc09c933bb67b0f8c8a58fe5bd3b46e0bd6464bdd1cbb1b6c628c77",
+      "svgSha256": "6e64d403d35b875514f08ff439ea840f51f8a929c7382fcd207c5c67e9eee9ff"
+    },
+    {
+      "id": "D051",
+      "engine": "PlantUML",
+      "title": {
+        "en": "Regular expression",
+        "ru": "Регулярное выражение"
+      },
+      "source": "@startregex\n!option language en\n!option useDescriptiveNames true\n^(?<scheme>https?)://(?<host>[\\w.-]+)(?<path>/[^\\s]*)?$\n@endregex",
+      "language": "plantuml",
+      "width": 596,
+      "height": 160,
+      "svg": "/mdvu/assets/diagrams/D051.svg",
+      "sourceSha256": "72a33a46c9c09dbf053a9a813d6f8a2c2295c47da4112a6da1266d9802dd3e97",
+      "nativeSvgSha256": "764113819e6ef0e39b1cb35a8e7c942eba9485e25b4914d78831df6b3b0d1366",
+      "svgSha256": "1104042364f5e299075fbb997da5f831b1636beee884f67b976322082f58585b"
+    },
+    {
+      "id": "D052",
+      "engine": "PlantUML",
+      "title": {
+        "en": "Network · nwdiag",
+        "ru": "Сеть · nwdiag"
+      },
+      "source": "@startnwdiag\nnetwork dmz {\n  address = \"203.0.113.0/24\"\n  gateway [address = \"203.0.113.1\"];\n  viewer [address = \"203.0.113.20\"];\n}\nnetwork internal {\n  address = \"10.0.0.0/24\"\n  viewer [address = \"10.0.0.20\"];\n  cache [address = \"10.0.0.30\", shape = database];\n}\n@endnwdiag",
+      "language": "plantuml",
+      "width": 275.0,
+      "height": 278.0,
+      "svg": "/mdvu/assets/diagrams/D052.svg",
+      "sourceSha256": "5803a352125149a772ba152ba42ff2ed6222e842d0d25f562ea0380a6605f077",
+      "nativeSvgSha256": "b1795704cc1f83c4536214538c9bc2c03c0320666c62e983f239ced5ef798fa3",
+      "svgSha256": "62f0dc165a4de1e3c54c1f125f312675c5ebc9cc5b77b425d5d7384c5615a381"
+    },
+    {
+      "id": "D053",
+      "engine": "PlantUML",
+      "title": {
+        "en": "Salt wireframe",
+        "ru": "Макет интерфейса Salt"
+      },
+      "source": "@startsalt\n{\n  {+ mdvu Viewer\n    File | \"test-complete.md\"\n    Search | \"Unicode Mermaid PlantUML\"\n    [Open] | [Reload]\n    [X] Table of contents\n    [X] Diagram rendering\n    Locale | ^English^Русский^中文^العربية^\n  }\n}\n@endsalt",
+      "language": "plantuml",
+      "width": 342,
+      "height": 190,
+      "svg": "/mdvu/assets/diagrams/D053.svg",
+      "sourceSha256": "d11efe98e64386a8f5e250ff76da33b006ce2ef30cc69203c4131ee18978536e",
+      "nativeSvgSha256": "61eed6cb2213ad06dc289e6721b3341155fffc62adf11b676fbe6e8a4661952a",
+      "svgSha256": "beabe3f77867138404723647b0a881e6d57e1d0b0a29c79f40ff9ee7ab24bbcd"
+    },
+    {
+      "id": "D054",
+      "engine": "PlantUML",
+      "title": {
+        "en": "ArchiMate shapes",
+        "ru": "Фигуры ArchiMate"
+      },
+      "source": "@startuml\narchimate #Business \"Reader\" as reader <<business-actor>>\narchimate #Application \"mdvu\" as app <<application-component>>\narchimate #Technology \"Diagram Runtime\" as runtime <<technology-device>>\nreader --> app : reads\napp --> runtime : renders\n@enduml",
+      "language": "plantuml",
+      "width": 194.0,
+      "height": 326.0,
+      "svg": "/mdvu/assets/diagrams/D054.svg",
+      "sourceSha256": "aa7fe660b88ac409082549f4399c7a272f29d81fcb3d0ec9530c996bfdc04fda",
+      "nativeSvgSha256": "d66c416b86a9b7660f8aa0b73f775ca6f853321e8ae91adb9a58b6518096601f",
+      "svgSha256": "c4fb20860b924592701b380c945ae63f5317fb306c1fc317203aa8aaa7359fff"
+    },
+    {
+      "id": "D055",
+      "engine": "PlantUML",
+      "title": {
+        "en": "SDL shapes",
+        "ru": "Фигуры SDL"
+      },
+      "source": "@startuml\nstart\n:Receive Markdown; <<input>>\n:Parse document; <<procedure>>\n:Load renderer; <<load>>\n:Render output; <<task>>\n:Store cache; <<save>>\n:Display document; <<output>>\nstop\n@enduml",
+      "language": "plantuml",
+      "width": 168.0,
+      "height": 401.0,
+      "svg": "/mdvu/assets/diagrams/D055.svg",
+      "sourceSha256": "0c85651dd8e8d8e7db52a39484cb39e33803ace48430644f09254b37436316e3",
+      "nativeSvgSha256": "8b6e4ebbd7da2bc6e29ed2248c94ce61e46c11719662909187496af7ed54dbff",
+      "svgSha256": "6f6043e2adba3cbacae3eb8a03ad5e5aa439c882077bd88f91bdf25b3a042c57"
+    },
+    {
+      "id": "D057",
+      "engine": "PlantUML",
+      "title": {
+        "en": "Gantt chart",
+        "ru": "Диаграмма Ганта"
+      },
+      "source": "@startgantt\nProject starts the 2026-09-01\n[Fixture draft] lasts 2 days\n[Review] starts at [Fixture draft]'s end and lasts 2 days\n[Renderer validation] starts at [Review]'s end and lasts 2 days\n[Release] happens at [Renderer validation]'s end\n@endgantt",
+      "language": "plantuml",
+      "width": 344,
+      "height": 167,
+      "svg": "/mdvu/assets/diagrams/D057.svg",
+      "sourceSha256": "1a6cb093539de254f49c001f275fbc0b1389a425d9fd44aaafc07f070ef965cf",
+      "nativeSvgSha256": "f9c27a374a204572d00b853a2329d2f3c7c599165d494fa47a1663f0bbe5efcb",
+      "svgSha256": "239a57af95fd8d94444f0e673213a73e64c6ffbe837ed6d67f9c2e6f1d5fb56b"
+    },
+    {
+      "id": "D059",
+      "engine": "PlantUML",
+      "title": {
+        "en": "Mind map",
+        "ru": "Карта мыслей"
+      },
+      "source": "@startmindmap\n* mdvu\n** Markdown\n*** Navigation\n*** Tables\n*** Unicode\n** Mermaid\n*** 11.17.2\n** PlantUML\n*** 1.2026.7\n** Languages\n*** Русский\n*** 中文\n*** العربية\n@endmindmap",
+      "language": "plantuml",
+      "width": 345,
+      "height": 449,
+      "svg": "/mdvu/assets/diagrams/D059.svg",
+      "sourceSha256": "a890a8260d6cd45f0b8868c8d03f7237bbcde10cf7f77a54581552b663b46eb1",
+      "nativeSvgSha256": "a89db156fd492b9512bb90b71cf6923631e743c91fa8c9628cda5a47a0c6d140",
+      "svgSha256": "4b9a89659ae324b591dc3949e1e32839e1ccc661a29f7df0a51fe1c24944d0b8"
+    },
+    {
+      "id": "D060",
+      "engine": "PlantUML",
+      "title": {
+        "en": "Work breakdown structure",
+        "ru": "Структура работ WBS"
+      },
+      "source": "@startwbs\n* Complete functional validation\n** Markdown\n*** Blocks\n*** Inline syntax\n*** Navigation\n** Diagrams\n*** Mermaid\n*** ZenUML\n*** PlantUML\n** Unicode\n*** LTR\n*** RTL\n*** CJK\n@endwbs",
+      "language": "plantuml",
+      "width": 398.0,
+      "height": 276.0,
+      "svg": "/mdvu/assets/diagrams/D060.svg",
+      "sourceSha256": "001d0ccc848154f35ee4c8f792c17c56f89639757fab08ab987269397c2bea0d",
+      "nativeSvgSha256": "f7dd19443b38f5fbfd4871a1d4e538cfef7fc7367744b71911a4443b71838c1e",
+      "svgSha256": "d69210a6d277ee4f445fc086ae5a987bc6ec2de567a4e5d969852ba96def8ca1"
+    },
+    {
+      "id": "D063",
+      "engine": "PlantUML",
+      "title": {
+        "en": "Information engineering",
+        "ru": "Информационное моделирование"
+      },
+      "source": "@startuml\nentity DOCUMENT {\n  * id : UUID\n  --\n  * title : TEXT\n  locale : TEXT\n}\nentity RELEASE {\n  * id : UUID\n  --\n  * version : TEXT\n}\nDOCUMENT ||--o{ RELEASE : publishes\n@enduml",
+      "language": "plantuml",
+      "width": 135.0,
+      "height": 270.0,
+      "svg": "/mdvu/assets/diagrams/D063.svg",
+      "sourceSha256": "91f2efca3bec658a9990d77e34ce7ee548fc637265aa077c3439431e26834309",
+      "nativeSvgSha256": "3197a27c8ab3f832688b10b5d7b6f15fa658b8d8dd7a8b494b42032297b9f011",
+      "svgSha256": "b3f6fe5fff7eb2c308767ca06ebc43eb711b7b04d5fd8994a59422eaf8304bf9"
+    },
+    {
+      "id": "D065",
+      "engine": "PlantUML",
+      "title": {
+        "en": "Chart",
+        "ru": "График"
+      },
+      "source": "@startchart\nh-axis [Markdown, Mermaid, PlantUML, Unicode]\nv-axis \"Coverage\" 0 --> 100\nbar \"Functional fixture\" [95, 100, 100, 95]\nline \"Smoke fixture\" [60, 35, 20, 45]\nlegend right\n@endchart",
+      "language": "plantuml",
+      "width": 634.0,
+      "height": 410.0,
+      "svg": "/mdvu/assets/diagrams/D065.svg",
+      "sourceSha256": "f3229a83c74e3e2aeed4f426ad7bf39c581da838f9828820e3615f3666463411",
+      "nativeSvgSha256": "1350fbe16e0babcc0a57c2289010fc8ca9fcd01cedab064951017caea4786197",
+      "svgSha256": "51eb9260455cb5c73af17ce4adbf40978ebaf39950a4f9c5840d88d1d4f53d30"
+    },
+    {
+      "id": "D075",
+      "engine": "Mermaid",
+      "title": {
+        "en": "Use cases",
+        "ru": "Варианты использования"
+      },
+      "source": "usecase-beta\ndirection LR\nactor Customer(\"Customer\")\nsystemBoundary \"Order system\"\n  Checkout(\"Place order\")\nend\nCustomer --> Checkout",
+      "language": "mermaid",
+      "width": 378.69,
+      "height": 180.5,
+      "svg": "/mdvu/assets/diagrams/D075.svg",
+      "sourceSha256": "cb0e6086dafc127f715b63709791fe6df1b4baa93d0ddcdd4088da75a963c5a4",
+      "nativeSvgSha256": "2b6a9b5a856feebb1c4c5be2f1a359be3dbfb87cc8b669c50f5b6b0444309444",
+      "svgSha256": "f9a42f63477423eab63bdd08766c25287d09680859272f2a569220a12a69deaf"
+    },
+    {
+      "id": "D076",
+      "engine": "Mermaid",
+      "title": {
+        "en": "Agent flow",
+        "ru": "Поток агентов"
+      },
+      "source": "agentflow-beta TB\n  flow reviewer[\"Review Agent\"]\n    changes[\"Gather changes\"]@{ shape: input }\n    analyse[\"Analyse diff\"]@{ shape: task }\n    lint[\"run_linter\"]@{ shape: tool }\n    ok[\"Clean?\"]@{ shape: decision }\n\n    changes --> analyse --> lint --> ok\n  end",
+      "language": "mermaid",
+      "width": 253.0,
+      "height": 466.0,
+      "svg": "/mdvu/assets/diagrams/D076.svg",
+      "sourceSha256": "9613188c3f9611609102a6516040ce7097157901d2cbaf2224a04a8d87e4cfb3",
+      "nativeSvgSha256": "7aaab2bfa47faf0552facbf449956e47bd07e2a2106c14a51e6c5998cf504528",
+      "svgSha256": "3c70e816789772b23bc9c3037dd505b9f2a36a2d20d142c9a6d5f955a0ddec2a"
+    },
+    {
+      "id": "D077",
+      "engine": "Mermaid",
+      "title": {
+        "en": "Railroad diagram",
+        "ru": "Синтаксическая диаграмма"
+      },
+      "source": "railroad-beta\ntitle Expression Grammar\n\nexpression = sequence(\n    nonterminal(\"term\"),\n    zeroOrMore(sequence(\n        choice(terminal(\"+\"), terminal(\"-\")),\n        nonterminal(\"term\")\n    ))\n) ;\nterm = sequence(\n    nonterminal(\"factor\"),\n    zeroOrMore(sequence(\n        choice(terminal(\"*\"), terminal(\"/\")),\n        nonterminal(\"factor\")\n    ))\n) ;\nfactor = choice(\n    nonterminal(\"number\"),\n    sequence(terminal(\"(\"), nonterminal(\"expression\"), terminal(\")\"))\n) ;\nnumber = oneOrMore(nonterminal(\"digit\")) ;\ndigit = choice(terminal(\"0\"), terminal(\"1\"), terminal(\"2\"), terminal(\"3\"), terminal(\"4\"), terminal(\"5\"), terminal(\"6\"), terminal(\"7\"), terminal(\"8\"), terminal(\"9\")) ;",
+      "language": "mermaid",
+      "width": 411.2,
+      "height": 1012.8,
+      "svg": "/mdvu/assets/diagrams/D077.svg",
+      "sourceSha256": "cd108d35607c500bb078d481ca0f3780bb59211e43a73176acac251cfe910f53",
+      "nativeSvgSha256": "e0d455d607d931db21ad812e78b64b08014b7ec82ad4fa5f743ecccea1a1993a",
+      "svgSha256": "975c5c9c19ad8dfc2314a2b29d61b846df2abdb615ae5c0836bc6f98f9322802"
+    },
+    {
+      "id": "D078",
+      "engine": "Mermaid",
+      "title": {
+        "en": "Railroad · EBNF",
+        "ru": "Синтаксическая диаграмма · EBNF"
+      },
+      "source": "railroad-ebnf-beta\ntitle \"Digit Definition\"\n\ndigit = \"0\" | \"1\" | \"2\" | \"3\" | \"4\" | \"5\" | \"6\" | \"7\" | \"8\" | \"9\" ;",
+      "language": "mermaid",
+      "width": 199.02,
+      "height": 505.94,
+      "svg": "/mdvu/assets/diagrams/D078.svg",
+      "sourceSha256": "bf14bad73c3ec79c534198d33cb905d8d3e7328f59e95e9d796d18fba6beb4d3",
+      "nativeSvgSha256": "70969d3b3bd2d19b5e5f179e56204012346126f0a8942096d03b456bba8b967f",
+      "svgSha256": "21af8bceb905559d1439370cadff32ecbc8eda5abb49d2ef22eb4875ad8b8504"
+    },
+    {
+      "id": "D079",
+      "engine": "Mermaid",
+      "title": {
+        "en": "Railroad · ABNF",
+        "ru": "Синтаксическая диаграмма · ABNF"
+      },
+      "source": "railroad-abnf-beta\ntitle \"Email Address\"\n\naddress = local-part \"@\" domain ;\nlocal-part = 1*( ALPHA / DIGIT / \".\" / \"-\" ) ;\ndomain = label *( \".\" label ) ;\nlabel = 1*( ALPHA / DIGIT / \"-\" ) ;",
+      "language": "mermaid",
+      "width": 367.28,
+      "height": 600.05,
+      "svg": "/mdvu/assets/diagrams/D079.svg",
+      "sourceSha256": "30cec629238eaec9958882a14620fbc99b05804a46bf832221b06cb8cfab2c40",
+      "nativeSvgSha256": "8dda76217a38f570a8aebed07262253a5b3789b36a0a24d8245833a6834c2db6",
+      "svgSha256": "3b246d6d3ab7d62acded3ceb01feb309c90d7d1dcd803faa405b3458398e6111"
+    },
+    {
+      "id": "D080",
+      "engine": "Mermaid",
+      "title": {
+        "en": "Railroad · PEG",
+        "ru": "Синтаксическая диаграмма · PEG"
+      },
+      "source": "railroad-peg-beta\ntitle \"Calculator Grammar\"\n\nExpression <- Term ((\"+\" / \"-\") Term)* ;\nTerm <- Factor ((\"*\" / \"/\") Factor)* ;\nFactor <- Number / \"(\" Expression \")\" ;\nNumber <- Digit+ ;\nDigit <- \"0\" / \"1\" / \"2\" / \"3\" / \"4\" / \"5\" / \"6\" / \"7\" / \"8\" / \"9\" ;",
+      "language": "mermaid",
+      "width": 416.92,
+      "height": 1012.8,
+      "svg": "/mdvu/assets/diagrams/D080.svg",
+      "sourceSha256": "b524c11622fc5fb6caeb32c15cf5aed9bc9482b53956a163dd1beea20d593aea",
+      "nativeSvgSha256": "ec9020cee5375d0f1de787d3ab57d30cbd27b737af06eccf8f99d2dae850fca5",
+      "svgSha256": "8d16b752a96d8a77bdfe027d0c55a94d5dc15a755c413a94ea4851d42551cf30"
+    },
+    {
+      "id": "D090",
+      "engine": "PlantUML",
+      "title": {
+        "en": "Graphviz · DOT",
+        "ru": "Graphviz · DOT"
+      },
+      "source": "@startdot\ndigraph G {\n Reader -> Parser -> Renderer;\n}\n@enddot",
+      "language": "plantuml",
+      "width": 107,
+      "height": 200,
+      "svg": "/mdvu/assets/diagrams/D090.svg",
+      "sourceSha256": "5c53327753e5eb7b62f57048577bc37d7e300be27e501219aefe6503c827db54",
+      "nativeSvgSha256": "af76145f76a32fa6df220c7766dccc3cc16df8800e463c7c9ba8185b5386ecc1",
+      "svgSha256": "bffc0953460c4473c833fc4382547bc05a64ac3d6496c21b81396582183403a6"
+    },
+    {
+      "id": "D091",
+      "engine": "PlantUML",
+      "title": {
+        "en": "Packet layout",
+        "ru": "Структура пакета"
+      },
+      "source": "@startpacketdiag\npacketdiag {\n0-7: Source Port\n8-15: Destination Port\n16-31: Sequence Number\n}\n@endpacketdiag",
+      "language": "plantuml",
+      "width": 728,
+      "height": 141,
+      "svg": "/mdvu/assets/diagrams/D091.svg",
+      "sourceSha256": "594043229e1a8e9d8174843b7ddf3bdec3cd20c1e2f900b1aac2e0a3370d754e",
+      "nativeSvgSha256": "279b550b7e5f03476f7e89254beb26744accb26c5ccd4d583d4393da75237b78",
+      "svgSha256": "6529cb1168239aa56a38399f9e0a42f17737994ce1a62af4386c1b617212f3fa"
+    },
+    {
+      "id": "D092",
+      "engine": "Mermaid / ELK",
+      "title": {
+        "en": "Compound graph with ELK",
+        "ru": "Составной граф с ELK"
+      },
+      "source": "---\nconfig:\n  layout: elk\n  elk:\n    mergeEdges: true\n---\nflowchart LR\n  subgraph Reader[Native reader]\n    Open[Open file] --> Parse[Parse Markdown]\n  end\n  subgraph Worker[Offline renderer]\n    Queue[Queue] --> SVG[SVG output]\n  end\n  Parse --> Queue\n  SVG --> Open",
+      "language": "mermaid",
+      "width": 900.0,
+      "height": 164.0,
+      "svg": "/mdvu/assets/diagrams/D092.svg",
+      "sourceSha256": "1dd0fadbb4fd2897d2c1be4f9b872cdb334a8434eff4ab50cf7ef93d32ac0958",
+      "nativeSvgSha256": "1b5d5301481fae724808b54a797ec5b18c980e758d588a90f299bb1637f7d343",
+      "svgSha256": "63b95de2e6a45e8119471683f984515d854df5646c9753a7e0439d84e3a38f57"
+    },
+    {
+      "id": "D093",
+      "engine": "ZenUML",
+      "title": {
+        "en": "Nested calls and fragments",
+        "ru": "Вложенные вызовы и фрагменты"
+      },
+      "source": "@Actor User\nUser -> Viewer.open() {\n  Parser.parse()\n  if (hasDiagrams) {\n    loop (eachDiagram) {\n      Worker.render() {\n        Engine.layout()\n      }\n    }\n  }\n  return document\n}",
+      "language": "zenuml",
+      "width": 582,
+      "height": 585,
+      "svg": "/mdvu/assets/diagrams/D093.svg",
+      "sourceSha256": "6558557bf19e4f897c88df3ead20cf408d76e4ee2a74f293a2717fcebdf3e3b9",
+      "nativeSvgSha256": "d4ed42ee1afb92de864c9751c88f5400425ebd0820117bcb140075fe621b122c",
+      "svgSha256": "575ec4d23db2c8835f2a663ff305bcb56ead413af7e8fee37772ffe0c630d4e8"
+    },
+    {
+      "id": "D100",
+      "engine": "PlantUML",
+      "title": {
+        "en": "C4-PlantUML · Context",
+        "ru": "C4-PlantUML · Контекст"
+      },
+      "source": "@startuml\n!include <C4/C4_Context>\nPerson(user, \"Reader\")\nSystem(viewer, \"Viewer\")\nRel(user, viewer, \"Reads\")\n@enduml",
+      "language": "plantuml",
+      "width": 92.0,
+      "height": 248.0,
+      "svg": "/mdvu/assets/diagrams/D100.svg",
+      "sourceSha256": "7a4ec068b62add0192f49ed02f341bcf5cf7051fe4d54bb16d63528fdb3835f9",
+      "nativeSvgSha256": "ed8e11f5d87f799c0d3a4d7e16d3bea45058b8a48d2e1e7145f9ba9a9367113f",
+      "svgSha256": "fef43ef830631301a1101a681c0cc0fc5265b7f06cc0cd9e56472fac6c4b859d"
+    },
+    {
+      "id": "D101",
+      "engine": "PlantUML",
+      "title": {
+        "en": "C4-PlantUML · Landscape",
+        "ru": "C4-PlantUML · Ландшафт"
+      },
+      "source": "@startuml\n!include <C4/C4_Context>\nSystem(a, \"Viewer\")\nSystem_Ext(b, \"Repository\")\nRel(a, b, \"Reads\")\n@enduml",
+      "language": "plantuml",
+      "width": 138.0,
+      "height": 197.0,
+      "svg": "/mdvu/assets/diagrams/D101.svg",
+      "sourceSha256": "28009a7d91ed230ed4917f878598bd52dc2b3eebe9e888a2b275ea7eb5772813",
+      "nativeSvgSha256": "88b7673631be5eade1b6068a65dbcdcdf3bb76d10c6894cf0e29475c0538f052",
+      "svgSha256": "40663749c5fe5f22967d1f23136e9a1c36e715fa19c237f71e635cecef06508f"
+    },
+    {
+      "id": "D102",
+      "engine": "PlantUML",
+      "title": {
+        "en": "C4-PlantUML · Container",
+        "ru": "C4-PlantUML · Контейнеры"
+      },
+      "source": "@startuml\n!include <C4/C4_Container>\nContainer(a, \"App\", \"Native\")\nContainerDb(b, \"Cache\", \"Files\")\nRel(a, b, \"Reads\")\n@enduml",
+      "language": "plantuml",
+      "width": 111.0,
+      "height": 245.0,
+      "svg": "/mdvu/assets/diagrams/D102.svg",
+      "sourceSha256": "7600dbbaa1d3f09b45f3756ae99cf5640929c70e2931e23595a925ae4ea8f56f",
+      "nativeSvgSha256": "75fa9ab948f6095d6b3c8e3e7b76731664c1744c508073130c4aa4e55ed8844e",
+      "svgSha256": "f2fc5b900aca4f12163b809d33651a474d45ebcb09790d8b7b2b3bca5adac8db"
+    },
+    {
+      "id": "D103",
+      "engine": "PlantUML",
+      "title": {
+        "en": "C4-PlantUML · Component",
+        "ru": "C4-PlantUML · Компоненты"
+      },
+      "source": "@startuml\n!include <C4/C4_Component>\nComponent(a, \"Parser\", \"Rust\")\nComponent(b, \"Renderer\", \"WebKit\")\nRel(a, b, \"HTML\")\n@enduml",
+      "language": "plantuml",
+      "width": 110.0,
+      "height": 225.0,
+      "svg": "/mdvu/assets/diagrams/D103.svg",
+      "sourceSha256": "37626978d89fdf63a3dff9a7c7da2c33e17a2b8d7aa05bc45a719bd89cdd8df6",
+      "nativeSvgSha256": "b9824d5ee1dece2a0a50fe7f02cea2c4c1e59121ea5c9037df780a061ffa1f02",
+      "svgSha256": "22224a77adf73591c92f7f580f9b871588c8becc0e425585e61d9f36c03affe7"
+    },
+    {
+      "id": "D104",
+      "engine": "PlantUML",
+      "title": {
+        "en": "C4-PlantUML · Dynamic",
+        "ru": "C4-PlantUML · Динамика"
+      },
+      "source": "@startuml\n!include <C4/C4_Dynamic>\nPerson(a, \"Reader\")\nSystem(b, \"Viewer\")\nRel(a, b, \"Open\")\n@enduml",
+      "language": "plantuml",
+      "width": 100.0,
+      "height": 248.0,
+      "svg": "/mdvu/assets/diagrams/D104.svg",
+      "sourceSha256": "5f2cdabb3ca685b5bc62d795954b876f2cb718e0b1cf1afcca108a9b1de63812",
+      "nativeSvgSha256": "b12cc77f608d9ce8505416864e455b65936d6e732778d1c6ce64587d229ce048",
+      "svgSha256": "f0fa9e10793bd16066904027b19fa68c2e729fbd4241772e2a4d92c86d20069e"
+    },
+    {
+      "id": "D105",
+      "engine": "PlantUML",
+      "title": {
+        "en": "C4-PlantUML · Deployment",
+        "ru": "C4-PlantUML · Развёртывание"
+      },
+      "source": "@startuml\n!include <C4/C4_Deployment>\nDeployment_Node(mac, \"Mac\", \"macOS\") {\nContainer(app, \"Viewer\", \"Native\")\n}\n@enduml",
+      "language": "plantuml",
+      "width": 131.0,
+      "height": 163.0,
+      "svg": "/mdvu/assets/diagrams/D105.svg",
+      "sourceSha256": "55feae9dad2c8a73bdd31d5535396657474275bae7c9415e78752eab6b2ef102",
+      "nativeSvgSha256": "840f55b298fbda6b3a88f5c46593db3ece425bf71ed56ad3e877b3de653bebdf",
+      "svgSha256": "e6a960e03851371ccd921b4c1966a2ba01fbc12c9e6809195e8e42856bd1813f"
+    },
+    {
+      "id": "D106",
+      "engine": "PlantUML",
+      "title": {
+        "en": "C4-PlantUML · Sequence",
+        "ru": "C4-PlantUML · Последовательность"
+      },
+      "source": "@startuml\n!include <C4/C4_Sequence>\nPerson(a, \"Reader\")\nSystem(b, \"Viewer\")\nRel(a, b, \"Open\")\n@enduml",
+      "language": "plantuml",
+      "width": 154.0,
+      "height": 156.0,
+      "svg": "/mdvu/assets/diagrams/D106.svg",
+      "sourceSha256": "cec381854c7491eb849ec60cb92dd8a51b29d021a7c498a5dc33a6ea4225869a",
+      "nativeSvgSha256": "904eb7275ccb3b019a61856a1821a97f4d2fdb8244412a9dcce7e4ebe62b357c",
+      "svgSha256": "9e21cb86149e3a269cb8f0523b70d7bf33e0712499d06d0755a395aef52b386a"
+    },
+    {
+      "id": "D110",
+      "engine": "PlantUML",
+      "title": {
+        "en": "ArchiMate · three layers",
+        "ru": "ArchiMate · три слоя"
+      },
+      "source": "@startuml\n!include <archimate/Archimate>\nleft to right direction\nBusiness_Actor(reader, \"Reader\")\nBusiness_Process(reading, \"Read document\")\nApplication_Component(app, \"MDVu\")\nApplication_Service(render, \"Render Markdown\")\nTechnology_Node(device, \"Mac / Windows\")\nTechnology_Service(runtime, \"WebKit / WebView2\")\nRel_Assignment(reader, reading)\nRel_Serving_Up(render, reading, \"supports\")\nRel_Assignment(app, render)\nRel_Serving_Up(runtime, app, \"renders\")\nRel_Assignment(device, runtime)\n@enduml",
+      "language": "plantuml",
+      "width": 661.0,
+      "height": 235.0,
+      "svg": "/mdvu/assets/diagrams/D110.svg",
+      "sourceSha256": "c2a134a326334799d491412a67d0167c0457992fc562baa2f337687ad7196c9e",
+      "nativeSvgSha256": "6beec4bbba8d112bca737e2d09b6c39d469f263f818ca5b7b423126e553baeb2",
+      "svgSha256": "b3dc386bf1eaccd5c36a9c0ffc0f99a485386d5e66fe196e5ef56af750393be2"
+    },
+    {
+      "id": "D111",
+      "engine": "PlantUML",
+      "title": {
+        "en": "Chen entity–relationship diagram",
+        "ru": "Диаграмма сущностей и связей Чена"
+      },
+      "source": "@startchen\nentity Document {\n  ID <<key>>\n  Title\n}\nentity Release {\n  ID <<key>>\n  Version\n}\nrelationship Publishes {\n}\nPublishes -1- Document\nPublishes -N- Release\n@endchen",
+      "language": "plantuml",
+      "width": 452.0,
+      "height": 259.0,
+      "svg": "/mdvu/assets/diagrams/D111.svg",
+      "sourceSha256": "e91f82eaea1e6c15b827955b4792c552ad86394e9e59b2955c9dab52f9d61a19",
+      "nativeSvgSha256": "337b59f63b6d21025f41cc2469b89b8116c3ef9d82065b0bf8ee24d13998f301",
+      "svgSha256": "e42e8faf26700df29ff813558a9ac88eb322a1161b0cee6b252a2830cfd57b38"
+    },
+    {
+      "id": "D112",
+      "engine": "PlantUML",
+      "title": {
+        "en": "Creole formatted text",
+        "ru": "Форматированный текст Creole"
+      },
+      "source": "@startcreole\n**Release notes**\n* //Install// the viewer\n* Open a **Markdown** document\n@endcreole",
+      "language": "plantuml",
+      "width": 202,
+      "height": 69,
+      "svg": "/mdvu/assets/diagrams/D112.svg",
+      "sourceSha256": "5e393ffc11cfefb580ef9bc99c5b01da8cd0ce1ee22e8928d4151125ae77c867",
+      "nativeSvgSha256": "c749267834c6ae76da6593978d64b557fab5be5e0a2af750bb02f79bc128cd41",
+      "svgSha256": "c236f79da49e31cf335734df386629e81a427645537e578763ae17d0c17491b5"
+    },
+    {
+      "id": "D113",
+      "engine": "Mermaid",
+      "title": {
+        "en": "Engine information",
+        "ru": "Сведения о движке"
+      },
+      "source": "info showInfo",
+      "language": "mermaid",
+      "width": 200.0,
+      "height": 65.0,
+      "svg": "/mdvu/assets/diagrams/D113.svg",
+      "sourceSha256": "df27ef00b2940c11e53af5a477f38d4fa7bc7fe3a9fa1a2cdb4e4cd3cda295e7",
+      "nativeSvgSha256": "0344472fbfa9e71aadc68d0afc25bb4be774de34dceb83fe8583f6f11e40d032",
+      "svgSha256": "8e9ef85226246e4dc5bd2aef26e6a936a9d13d4c25e815036ed77f867cd25b7d"
+    },
+    {
+      "id": "D114",
+      "engine": "PlantUML",
+      "title": {
+        "en": "Offline Blueprint theme",
+        "ru": "Офлайн-тема Blueprint"
+      },
+      "source": "@startuml\n!theme blueprint\nparticipant Reader\nparticipant Viewer\nReader -> Viewer: Open document\nViewer --> Reader: Show preview\n@enduml",
+      "language": "plantuml",
+      "width": 236,
+      "height": 184,
+      "svg": "/mdvu/assets/diagrams/D114.svg",
+      "sourceSha256": "cf72cafb6439301bdc1d1c3fbf8accdafe031ff95de900e4616c3832027f79d6",
+      "nativeSvgSha256": "4e845923f092f83b09609ddeb04875ffcc06ae8667f3e3feba875ac16d71a309",
+      "svgSha256": "47856d507257feca4b125f1fbaddae7477af63bab63a68b34e7bd6dc2da3cf91"
+    },
+    {
+      "id": "D115",
+      "engine": "Graphviz",
+      "title": {
+        "en": "Undirected graph with neato layout",
+        "ru": "Неориентированный граф с раскладкой neato"
+      },
+      "source": "graph routes {\n  layout=neato\n  node [shape=ellipse]\n  Helsinki -- Turku\n  Helsinki -- Tampere\n  Turku -- Tampere\n}",
+      "language": "dot",
+      "width": 165,
+      "height": 119,
+      "svg": "/mdvu/assets/diagrams/D115.svg",
+      "sourceSha256": "b73c0e3939fcf14c3b4574e047e3685f70a1529824af2634b8e0be2c68bfb9c8",
+      "nativeSvgSha256": "a96ddb285cded3701def762d711cb591835d5234723a716fc0952303c834816f",
+      "svgSha256": "b0eec57a2a6f7b880977c43713e3ad7a207b211abf23e07abc24e57dbbb49b79"
+    }
+  ],
+  "catalogueVerification": {
+    "version": "0.6.1",
+    "commit": "eb515e1a26dc114b080e71a3dda13c2d87e6efe4",
+    "workflow": "https://github.com/stpork/mdvu/actions/runs/49180345418",
+    "downloadSha256": "f26e0a0499a3592af8d76237079e78eff7f27f6e3106f5f52c40dafcf4319269",
+    "verifiedIntroduction": "A catalogue of offline diagram types and layout variants. Stable case IDs keep earlier comparisons reproducible. The first 73 examples form the historical cross-app comparison.",
+    "fixtureSha256": "3bb085fb30016160b1765be5555fabc49a446f944c94ac11106e0d161db678a3",
+    "rendered": {
+      "macOS": 80,
+      "Windows": 80
+    }
+  }
+}

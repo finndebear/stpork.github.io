@@ -1,36 +1,69 @@
 name: Deploy MDVu website
 on:
   push:
-    branches: [main]
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
   workflow_dispatch:
+    inputs:
+      refresh_release:
+        description: Refresh release assets from GitHub before deploying (disable to publish the committed snapshot)
+        type: boolean
+        default: true
 permissions:
   contents: read
 concurrency:
-  group: github-pages
+  group: website-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: false
 jobs:
   build:
+    name: Website build and tests
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7.0.1
       - name: Generate both languages and verify the site
         run: |
+          python3 -m unittest discover -s scripts -p 'test_*.py'
           python3 scripts/build.py
           python3 scripts/check.py
           node --check mdvu/assets/site.js
           node --check mdvu/assets/theme.js
           node scripts/check-theme.cjs
-          git diff --exit-code -- index.html ru/index.html mdvu/index.html mdvu/ru/index.html 404.html
+          git diff --exit-code -- index.html ru/index.html mdvu/index.html mdvu/ru/index.html mdvu/performance/index.html mdvu/diagrams/index.html mdvu/ru/performance/index.html mdvu/ru/diagrams/index.html 404.html stplayer/index.html stplayer-releases/index.html
+      - name: Check responsive layout, copy controls and SVG label bounds
+        run: |
+          npm install --prefix .qa --ignore-scripts --no-save playwright@1.66.0
+          .qa/node_modules/.bin/playwright install chromium
+          python3 -m http.server 8765 --bind 127.0.0.1 >.qa/http.log 2>&1 &
+          trap 'kill "$!"' EXIT
+          NODE_PATH="$PWD/.qa/node_modules" node scripts/check-gallery.cjs http://127.0.0.1:8765 .qa/gallery.json
+      - name: Upload gallery measurements
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: gallery-measurements
+          path: .qa/gallery.json
+          retention-days: 7
+      - name: Resolve currently published download assets
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.refresh_release))
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/update-release.py
+          python3 scripts/build.py
+          python3 scripts/check.py
       - name: Package public files
         run: |
           mkdir -p _site
           cp index.html 404.html robots.txt sitemap.xml _site/
-          cp -R ru mdvu _site/
+          cp -R ru mdvu stplayer stplayer-releases _site/
           touch _site/.nojekyll
-      - uses: actions/upload-pages-artifact@v5.0.0
+      - uses: actions/upload-pages-artifact@v5.0.1
         with:
           path: _site
   deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
     permissions:

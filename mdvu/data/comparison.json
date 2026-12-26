@@ -1,0 +1,291 @@
+{
+  "checked": "2026-10-18",
+  "products": [
+    {
+      "name": "MDVu",
+      "version": "0.5.0 RC",
+      "source": "https://github.com/stpork/mdvu/releases",
+      "macos": {
+        "bytes": 8356792,
+        "format": "Universal DMG · local RC d782557",
+        "source": "/mdvu/data/runtime-update-2026-10-17.json"
+      },
+      "windows": {
+        "bytes": 5013504,
+        "format": "x64 MSI · local RC d782557",
+        "source": "/mdvu/data/runtime-update-2026-10-17.json"
+      },
+      "purpose": [
+        "Viewer",
+        "Просмотрщик"
+      ],
+      "mermaid": [
+        "Built in",
+        "Встроено"
+      ],
+      "plantuml": [
+        "Built in · offline",
+        "Встроено · офлайн"
+      ],
+      "platforms": "Mac · Windows",
+      "license": [
+        "MIT · free",
+        "MIT · бесплатно"
+      ],
+      "installed": {
+        "bytes": 10467175,
+        "architecture": "Universal",
+        "source": "/mdvu/data/diagram-compatibility.json"
+      }
+    },
+    {
+      "name": "Typora",
+      "version": "macOS 1.14.10",
+      "source": "https://typora.io/",
+      "macos": {
+        "bytes": 15101370,
+        "format": "DMG",
+        "source": "https://downloads.typoraio.cn/mac/Typora-1.14.10.dmg"
+      },
+      "windows": {
+        "bytes": 113641648,
+        "format": "x64 EXE",
+        "source": "https://downloads.typoraio.cn/windows/typora-setup-x64.exe"
+      },
+      "purpose": [
+        "Editor",
+        "Редактор"
+      ],
+      "mermaid": [
+        "Built in",
+        "Встроено"
+      ],
+      "plantuml": [
+        "Not documented",
+        "Не заявлено"
+      ],
+      "platforms": "Mac · Windows · Linux",
+      "license": [
+        "Paid",
+        "Платная"
+      ],
+      "installed": {
+        "bytes": 46142886,
+        "architecture": "Universal",
+        "source": "/mdvu/data/diagram-compatibility.json"
+      }
+    },
+    {
+      "name": "Obsidian",
+      "version": "1.14.4",
+      "source": "https://obsidian.md/download",
+      "macos": {
+        "bytes": 233704463,
+        "format": "Universal DMG",
+        "source": "https://github.com/obsidianmd/obsidian-releases/releases/tag/v1.14.4"
+      },
+      "windows": {
+        "bytes": 341331008,
+        "format": "Universal EXE",
+        "source": "https://github.com/obsidianmd/obsidian-releases/releases/tag/v1.14.4"
+      },
+      "purpose": [
+        "Notes & knowledge base",
+        "Заметки и база знаний"
+      ],
+      "mermaid": [
+        "Built in",
+        "Встроено"
+      ],
+      "plantuml": [
+        "Plugin",
+        "Плагин"
+      ],
+      "platforms": "Mac · Windows · Linux",
+      "license": [
+        "Free · proprietary",
+        "Бесплатная · закрытая"
+      ],
+      "installed": {
+        "bytes": 552891662,
+        "architecture": "Universal",
+        "source": "/mdvu/data/diagram-compatibility.json"
+      }
+    },
+    {
+      "name": "VS Code",
+      "version": "1.142.0",
+      "source": "https://code.visualstudio.com/",
+      "macos": {
+        "bytes": 549683366,
+        "format": "Universal ZIP",
+        "source": "https://vscode.download.prss.microsoft.com/dbazure/download/stable/6d62b1d5dace93a33b3a6d3eca1317bd5e15bcb1/VSCode-darwin-universal.zip"
+      },
+      "windows": {
+        "bytes": 243024232,
+        "format": "x64 EXE",
+        "source": "https://vscode.download.prss.microsoft.com/dbazure/download/stable/6d62b1d5dace93a33b3a6d3eca1317bd5e15bcb1/VSCodeUserSetup-x64-1.142.0.exe"
+      },
+      "purpose": [
+        "Code editor & preview",
+        "Редактор кода и просмотр"
+      ],
+      "mermaid": [
+        "Built in",
+        "Встроено"
+      ],
+      "plantuml": [
+        "Extension",
+        "Расширение"
+      ],
+      "platforms": "Mac · Windows · Linux",
+      "license": [
+        "Free · Microsoft license",
+        "Бесплатная · лицензия Microsoft"
+      ],
+      "installed": {
+        "bytes": 1456401938,
+        "architecture": "Universal",
+        "source": "/mdvu/data/diagram-compatibility.json"
+      }
+    },
+    {
+      "name": "MD Viewer",
+      "version": "1.2.1",
+      "source": "https://apps.apple.com/us/app/md-viewer/id6752493034",
+      "macos": {
+        "bytes": 124802453,
+        "format": "App Store",
+        "source": "https://apps.apple.com/us/app/md-viewer/id6752493034"
+      },
+      "windows": null,
+      "purpose": [
+        "Viewer & PDF export",
+        "Просмотр и PDF"
+      ],
+      "mermaid": [
+        "Not documented",
+        "Не заявлено"
+      ],
+      "plantuml": [
+        "Not documented",
+        "Не заявлено"
+      ],
+      "platforms": "Mac",
+      "license": [
+        "Free · proprietary",
+        "Бесплатная · закрытая"
+      ],
+      "installed": {
+        "bytes": 429942098,
+        "architecture": "Universal",
+        "source": "/mdvu/data/diagram-compatibility.json"
+      }
+    },
+    {
+      "name": "MarkViewer",
+      "version": "1.8.15",
+      "source": "https://markviewer.com/",
+      "macos": {
+        "bytes": 23375652,
+        "format": "Universal DMG",
+        "source": "https://github.com/SeungbinBaik/markviewer-releases/releases/tag/v1.8.15"
+      },
+      "windows": null,
+      "purpose": [
+        "Viewer & editor",
+        "Просмотр и редактор"
+      ],
+      "mermaid": [
+        "Built in",
+        "Встроено"
+      ],
+      "plantuml": [
+        "Not documented",
+        "Не заявлено"
+      ],
+      "platforms": "Mac",
+      "license": [
+        "Free · proprietary",
+        "Бесплатная · закрытая"
+      ],
+      "installed": {
+        "bytes": 60972586,
+        "architecture": "Universal",
+        "source": "/mdvu/data/diagram-compatibility.json"
+      }
+    },
+    {
+      "name": "MacDown 3000",
+      "version": "3000.0.7",
+      "source": "https://macdown.app/",
+      "macos": {
+        "bytes": 8250191,
+        "format": "Universal DMG",
+        "source": "https://github.com/schuyler/macdown3000/releases/tag/v3000.0.7"
+      },
+      "windows": null,
+      "purpose": [
+        "Editor & preview",
+        "Редактор и просмотр"
+      ],
+      "mermaid": [
+        "Built in",
+        "Встроено"
+      ],
+      "plantuml": [
+        "Not documented",
+        "Не заявлено"
+      ],
+      "platforms": "Mac",
+      "license": [
+        "MIT · free",
+        "MIT · бесплатно"
+      ],
+      "installed": {
+        "bytes": 17342156,
+        "architecture": "Universal",
+        "source": "/mdvu/data/diagram-compatibility.json"
+      },
+      "reportedResults": {
+        "ramMiB": 201,
+        "firstMermaidMs": 1100,
+        "source": "Final manual measurements supplied by the maintainer on 19 October 2026 for the current home-page comparison. No automated benchmark rerun. Original automated observations remain in verification-2026-10-19.json."
+      },
+      "displayName": "MacDown"
+    }
+  ],
+  "sources": [
+    {
+      "name": "Typora",
+      "url": "https://support.typora.io/Draw-Diagrams-With-Markdown/"
+    },
+    {
+      "name": "Obsidian",
+      "url": "https://obsidian.md/help/syntax"
+    },
+    {
+      "name": "VS Code",
+      "url": "https://code.visualstudio.com/docs/languages/markdown"
+    },
+    {
+      "name": "MD-Viewer",
+      "url": "https://apps.apple.com/us/app/md-viewer/id6752493034"
+    },
+    {
+      "name": "MarkViewer",
+      "url": "https://markviewer.com/"
+    },
+    {
+      "name": "MacDown 3000",
+      "url": "https://macdown.app/"
+    }
+  ],
+  "notes": [
+    "Download byte counts: GitHub release asset API for MDVu and Obsidian; HTTP Content-Length for Microsoft official CDN.",
+    "Typora macOS 1.14.10 version/URL from Homebrew cask; package sizes from vendor Chinese download mirror linked on typoraio.cn. Windows size is the current unversioned installer as of the checked date.",
+    "Startup and rendering timings have not been compared under a common protocol. Earlier uncited estimates are not reused.",
+    "System WebKit/WebView2 runtimes are not bundled with MDVu; download sizes do not represent installed size or RAM.",
+    "MD-Viewer size is the App Store fileSizeBytes metadata (lookup API, 2026-10-17); MacDown 3000 and MarkViewer sizes are GitHub release asset byte counts."
+  ]
+}
