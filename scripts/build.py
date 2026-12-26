@@ -23,6 +23,8 @@ GOOGLE_TAG = '''<!-- Google tag (gtag.js) -->
 RELEASE_DATA = json.loads((ROOT/'mdvu/data/release.json').read_text())
 DIAGRAMS = json.loads((ROOT/'mdvu/data/diagram-compatibility.json').read_text())
 GALLERY = json.loads((ROOT/'mdvu/data/diagram-gallery.json').read_text())
+STUDY_URL = GALLERY['catalogueVerification']['evidence']
+STUDY = json.loads((ROOT / STUDY_URL.lstrip('/')).read_text())
 CURRENT = json.loads((ROOT/'mdvu/data/verification-2026-12-06.json').read_text())
 PRODUCTS = json.loads((ROOT/'mdvu/data/comparison.json').read_text())['products']
 REPORTED_RESULTS = {p['name']: p['reportedResults'] for p in PRODUCTS if 'reportedResults' in p}
@@ -69,13 +71,23 @@ def landing_comparison(lang):
     records = {(r['app'], r['fixture']): r for r in data['measurements']
                if r.get('selectedForComparison', data.get('complete', False)) and r['cacheState'] == 'warm'}
     home = '/mdvu/' + ('ru/' if lang == 'ru' else '')
-    count = CURRENT['catalogue']['count']
-    comparison_count = len(DIAGRAMS['cases'])
+    def row(label, values):
+        return '<tr><th scope="row">'+escape(label)+'</th>'+''.join('<td>'+v+'</td>' for v in values)+'</tr>'
+
+    def mdvu_row(study, precision):
+        mac = study['macOS']
+        count = study['catalogue']['count']
+        return row('MDVu '+study['version'], [
+            f"{mac['installedBytes']/1048576:.2f}", f"{mac['measurements']['light']['warm']['ramAt8sMiB']:.0f}",
+            f"{mac['mermaidTiming']['warm']['minMs']/1000:.{precision}f} "+t('s', 'с'), f'{count}/{count}'])
+
     headings = [t('Application', 'Приложение'), '<span title="'+t('Installed Universal app; excludes system browser runtime and user profiles', 'Установленное Universal-приложение; без системного браузерного движка и профилей')+'">'+t('Size · MiB', 'Размер · MiB')+'</span>', '<span title="'+t('Application memory in MiB; recorded sources in comparison data', 'Память приложения в MiB; источники сохранены в данных сравнения')+'">RAM · MiB</span>',
-                '<span title="'+t('Warm process start to the first visible two-node Mermaid diagram; cached SVG allowed', 'Тёплый запуск до первой видимой Mermaid из двух узлов; допускается SVG из кеша')+'">'+t('Render · Page', 'Рендер · Страница')+'</span>', '<a href="'+home+'diagrams/">'+t('Formats', 'Форматы')+' ↗</a>']
-    rows = []
+                '<span title="'+t('Warm process start to the first visible two-node Mermaid diagram; cached SVG allowed', 'Тёплый запуск до первой видимой Mermaid из двух узлов; допускается SVG из кеша')+'">'+t('Warm Mermaid', 'Mermaid · тёплый')+'</span>', '<a href="'+home+'diagrams/">'+t('Diagrams', 'Диаграммы')+' ↗</a>']
+    rows = [mdvu_row(STUDY, 2), mdvu_row(CURRENT, 1)]
     for app in data['apps']:
         name = app['name']
+        if name == 'MDVu':
+            continue
         light = records[name, 'common-test-light.md']
         graph = records[name, 'diagram-control.md']
         reported = REPORTED_RESULTS.get(name, {})
@@ -85,40 +97,47 @@ def landing_comparison(lang):
         values = [f"{app['installedBytes']/1048576:.0f}",
                   f"{reported.get('ramMiB', light['memory']['medianMiBAt8s']):.0f}", seconds,
                   f'{rendered}/{len(DIAGRAMS["cases"])}']
-        label = escape(display_name(name))
-        if name == 'MDVu':
-            measurements = CURRENT['macOS']['measurements']
-            fastest_ms = CURRENT['macOS']['mermaidTiming']['warm']['minMs']
-            values = [f"{CURRENT['macOS']['installedBytes']/1048576:.2f}",
-                      f"{measurements['light']['warm']['ramAt8sMiB']:.0f}",
-                      f"{fastest_ms/1000:.1f} "+t('s', 'с'),
-                      f'{count}/{count}']
-        rows.append('<tr><th scope="row">'+label+'</th>'+''.join('<td>'+v+'</td>' for v in values)+'</tr>')
+        rows.append(row(display_name(name), values))
     return ('<section class="landing-comparison" id="comparison" aria-labelledby="comparison-title">'
             '<h2 id="comparison-title">'+t('Comparison', 'Сравнение')+'</h2>'
             '<div class="table-scroll" tabindex="0" role="region" aria-label="'+t('Application comparison', 'Сравнение приложений')+'">'
             '<table class="landing-table"><thead><tr>'+''.join('<th scope="col"><strong>'+h+'</strong></th>' for h in headings)+'</tr></thead><tbody>'+''.join(rows)+'</tbody></table></div>'
-            '<p class="comparison-note">'+t(f'MDVu was tested on 6 December 2026 ({count} examples, best of three warm starts). Other apps were tested on 19 October 2026 ({comparison_count} examples).', f'MDVu проверен 6 декабря 2026 года ({count} примеров, лучшее время из трёх тёплых запусков). Другие приложения проверены 19 октября 2026 года ({comparison_count} примера).')+'</p>'
+            '<p class="comparison-note">'+t(
+                'RAM on Light. MDVu times are the fastest of three warm starts. MDVu 0.7.0 was measured on M4 Pro on 27 December 2026 at SVG readiness in WebKit. Earlier runs on M1 used screen frames (6 December for 0.6.0, 19 October for other apps).',
+                'Память на файле Light. Для MDVu указано лучшее время из трёх тёплых запусков. Версию 0.7.0 проверили 27 декабря 2026 года на M4 Pro по готовности SVG в WebKit. На M1 время определяли по кадрам экрана (0.6.0 — 6 декабря, остальные приложения — 19 октября).')
+            +f' <a href="{STUDY_URL}">'+t('Results', 'Результаты')+' ↗</a></p>'
             '</section>')
 
 
-def current_observations(lang):
+def observations(lang, study):
     def t(en, ru): return ru if lang == 'ru' else en
-    data = CURRENT['macOS']
+    webkit = study is STUDY
+    data = study['macOS']
     metrics = data['measurements']
-    version = escape(CURRENT['version'])
-    heading = t(f'MDVu {version} benchmarks · 6 December 2026', f'Производительность MDVu {version} · 6 декабря 2026')
-    html = '<h2>'+heading+'</h2><p class="comparison-note">'+escape(data['machine'])+' · '+t('Release commit', 'Коммит релиза')+' <a href="'+REPO+'/commit/'+CURRENT['commit']+'">'+escape(CURRENT['commit'][:7])+'</a></p>'
-    html += '<p class="comparison-note">'+t('Installed Universal app: ', 'Установленное Universal-приложение: ')+f"{data['installedBytes']/1048576:.2f} MiB. "+t('Native diagram examples: ', 'Примеры диаграмм: ')+str(CURRENT['catalogue']['count'])+'/'+str(CURRENT['catalogue']['count'])+'.</p>'
-    labels = [t('Document / start', 'Документ / запуск'), t('First visible content · s', 'Первый видимый результат · с'), t('RAM at 7–8 s · MiB', 'RAM на 7–8-й с · МиБ'), t('RAM after EOF · MiB', 'RAM после конца файла · МиБ'), t('Pass peak · MiB', 'Пик прохода · МиБ')]
+    if webkit:
+        heading = 'MDVu '+escape(study['version'])+t(' · 27 December 2026', ' · 27 декабря 2026')
+        timing_label = t('WebKit ready · s', 'Готовность в WebKit · с')
+    else:
+        version = escape(study['version'])
+        heading = t(f'MDVu {version} benchmarks · 6 December 2026', f'Производительность MDVu {version} · 6 декабря 2026')
+        timing_label = t('First visible content · s', 'Первый видимый результат · с')
+    commit = study['commit']
+    total = study['catalogue']['count']
+    html = (f'<h2>{heading}</h2><p class="comparison-note">{escape(data["machine"])} · '
+            f'<a href="{REPO}/commit/{commit}">{commit[:7]}</a> · Universal {data["installedBytes"]/1048576:.2f} MiB · '
+            f'{total}/{total} '+t('diagrams', 'диаграмм')+'</p>')
+    labels = [t('Document / start', 'Документ / запуск'), timing_label, t('RAM at 7–8 s · MiB', 'RAM на 7–8-й с · МиБ'), t('RAM after EOF · MiB', 'RAM после конца файла · МиБ'), t('Pass peak · MiB', 'Пик прохода · МиБ')]
     rows = []
     for key, name in [('diagram','Mermaid'), ('light','Light'), ('complete','Complete'), ('heavy','Heavy')]:
         for phase in ('cold','warm'):
             row = metrics[key][phase]
             phase_label = t('cold','холодный') if phase=='cold' else t('warm','тёплый')
-            if key == 'diagram':
-                timings = data['mermaidTiming'][phase]
+            series = 'mermaidTiming' if key == 'diagram' else 'heavyTiming' if key == 'heavy' else None
+            if series in data:
+                timings = data[series][phase]
                 timing = f"{timings['medianMs']/1000:.2f} ({timings['minMs']/1000:.2f}–{timings['maxMs']/1000:.2f})"
+            elif 'readyMs' in row:
+                timing = f"{row['readyMs']/1000:.3f}"
             elif 'firstVisibleMs' in row:
                 timing = f"{row['previousFrameMs']/1000:.2f}–{row['firstVisibleMs']/1000:.2f}"
             else:
@@ -126,6 +145,14 @@ def current_observations(lang):
             values = [timing, f"{row['ramAt8sMiB']:.1f}", f"{row['ramAfterEofMiB']:.1f}", f"{row['peakMiB']:.1f}"]
             rows.append('<tr><th scope="row">'+name+' · '+phase_label+'</th>'+''.join('<td>'+v+'</td>' for v in values)+'</tr>')
     html += '<div class="table-scroll" tabindex="0"><table class="performance-summary"><thead><tr>'+''.join('<th>'+v+'</th>' for v in labels)+'</tr></thead><tbody>'+''.join(rows)+'</tbody></table></div>'
+    if webkit:
+        html += '<p class="comparison-note">'+t(
+            'Time from process creation to text or both Mermaid labels in the WebKit viewport on two consecutive frames. Mermaid and Heavy show the median and range of three starts per SVG cache state. Screen capture on M1 used a different endpoint.',
+            'Время от создания процесса до появления текста или обеих подписей Mermaid в окне WebKit на двух кадрах подряд. Для Mermaid и Heavy указаны медиана и диапазон трёх запусков с пустым и заполненным кешем SVG. На M1 момент появления определяли по записи экрана.')+'</p>'
+        html += '<p class="comparison-note">'+t(
+            'Memory from the first scroll pass per file and cache state. RAM includes WebKit and helpers. Medians at 7–8 s from launch and 5–10 s after the last line. The four input files match the December 6 series byte for byte.',
+            'Память измерена на первом проходе каждого файла в каждом режиме. В расход памяти включены WebKit и вспомогательные процессы. Приведены медианы через 7–8 с после запуска и через 5–10 с после последней строки. Все четыре файла побайтно совпадают с серией 6 декабря.')+'</p>'
+        return html + '<div class="sources"><a href="'+STUDY_URL+'">'+t('Measurements (JSON)', 'Результаты (JSON)')+' ↓</a></div>'
     html += '<p class="comparison-note">'+t('Matching document hashes. Fresh processes, empty SVG cache for cold starts, populated cache for warm starts. RAM includes macOS-attributed WebKit and helper processes. After EOF is the median 5–10 seconds after reaching the final document marker. This series scrolls in the reader with overlapping viewports. Historical peaks used a native scroll helper on a different macOS version.', 'Контрольные суммы документов совпадают. Для холодного запуска — новый процесс и пустой кеш SVG, для тёплого — заполненный кеш. RAM включает процессы WebKit и службы, отнесённые macOS к приложению. После конца файла указана медиана за 5–10 секунд после достижения конечного маркера. В этой серии просмотр прокручивался участками с перекрытием. Исторический замер пика использовал нативную прокрутку на другой версии macOS.')+'</p>'
     html += '<p class="comparison-note">'+t('Mermaid timing shows the median and range of three fresh process starts per cache state. Light timing shows the compositor frame interval. Other RAM figures come from one observed pass per document and cache state.', 'Для времени Mermaid приведены медиана и диапазон трёх новых запусков в каждом состоянии кеша. Для Light показан интервал между кадрами. Остальные цифры RAM получены в одном проходе на документ и состояние кеша.')+'</p>'
     empty = data['noDocument']
@@ -208,7 +235,7 @@ def full_pass_observations(lang):
     html += '<div class="sources"><a href="/mdvu/data/full-pass-performance.json">'+t('Every attempt (JSON)','Все попытки (JSON)')+' ↓</a><a href="/mdvu/data/BENCHMARK-PROTOCOL.md">'+t('Protocol','Методика')+' ↓</a></div>'
     verification = ROOT/'mdvu/data/verification-2026-10-19.json'
     if verification.exists():
-        return current_observations(lang) + verified_observations(json.loads(verification.read_text()), lang) + '<details><summary>'+t('18 October archive · superseded RAM attribution', 'Архив 18 октября · прежний учёт RAM')+'</summary><p class="comparison-note">'+t('The current comparison above replaces these older size, startup and RAM observations. The older sampler used temporal attribution for WebKit and did not consistently count other application-owned XPC services; use the new responsible-PID measurements for RAM comparisons.', 'Новое сравнение выше заменяет прежние наблюдения размера, старта и RAM. Старый стенд относил WebKit по времени запуска и не всегда учитывал другие XPC-службы приложения; для сравнения RAM используйте новые измерения с системной атрибуцией владельца.')+'</p>'+html+'</details>'
+        return observations(lang, STUDY) + '<details><summary>MDVu '+CURRENT['version']+' · 06.12.2026</summary>' + observations(lang, CURRENT) + '</details>' + verified_observations(json.loads(verification.read_text()), lang) + '<details><summary>'+t('18 October archive · superseded RAM attribution', 'Архив 18 октября · прежний учёт RAM')+'</summary><p class="comparison-note">'+t('The current comparison above replaces these older size, startup and RAM observations. The older sampler used temporal attribution for WebKit and did not consistently count other application-owned XPC services; use the new responsible-PID measurements for RAM comparisons.', 'Новое сравнение выше заменяет прежние наблюдения размера, старта и RAM. Старый стенд относил WebKit по времени запуска и не всегда учитывал другие XPC-службы приложения; для сравнения RAM используйте новые измерения с системной атрибуцией владельца.')+'</p>'+html+'</details>'
     return html
 
 
@@ -265,10 +292,10 @@ def diagram_preview(case, lang):
 def gallery_rows(cases):
     """Keep wide diagrams readable and group compact cards by preview height."""
     # Match the CSS breakpoints, page cap, two-column gutter, preview share
-    # and source toolbar. Source includes both Markdown fences.
+    # and source padding. Source includes both Markdown fences.
     def heights(case):
         width, height = case['width'], case['height']
-        source = 38 + min(300, 20 + (case['source'].count('\n') + 3) * 18.15)
+        source = min(300, 22 + (case['source'].count('\n') + 3) * 18)
         result = []
         for viewport in (1060, 1160, 1280, 1366, 1440, 1536, 1920):
             card = (min(1480, viewport - 48) - 10) / 2 - 2
@@ -279,7 +306,7 @@ def gallery_rows(cases):
     rows, compact = [], []
     for index, case in enumerate(cases):
         width, height = case['width'], case['height']
-        if width >= 1300 or (width >= 590 and width / height >= 1.85):
+        if width >= 1300 or (width >= 600 and width / height >= 1.85):
             rows.append((index, True, [case]))
         else:
             compact.append((index, case))
@@ -326,33 +353,36 @@ def diagram_gallery(lang):
         source_id = case['id'] + '-source'
         return (
             f'<article class="{classes}" id="{case["id"]}">'
-            f'<header><span>{escape(case["engine"])} · {case["id"]}</span><h3>{title}</h3></header>'
+            f'<header><a class="diagram-id" href="#{case["id"]}">{case["id"]}</a>'
+            f'<h3>{title}</h3>'
+            f'<button type="button" class="diagram-copy" data-copy-source="{source_id}" aria-label="{copy_label} · {source_label} · {title}">'
+            f'{copy_label}</button></header>'
             '<div class="diagram-example"><div class="diagram-source">'
-            f'<div class="diagram-source-tools"><span>{source_label}</span>'
-            f'<button type="button" class="diagram-copy" data-copy-source="{source_id}" aria-label="{copy_label} · {title}">'
-            f'{copy_label}</button></div>'
             f'<pre tabindex="0" aria-label="{source_label}"><code id="{source_id}">{code}</code></pre>'
             f'</div><figure>{diagram_preview(case, lang)}</figure></div></article>'
         )
 
     groups = (
-        ('mermaid', 'Mermaid', {'Mermaid', 'Mermaid / ELK'}),
-        ('plantuml', 'PlantUML', {'PlantUML'}),
-        ('zenuml-graphviz', 'ZenUML & Graphviz', {'ZenUML', 'Graphviz'}),
+        ('mermaid', 'Mermaid', {'Mermaid', 'Mermaid / ELK'}, '.mmd · .mermaid'),
+        ('plantuml', 'PlantUML', {'PlantUML'}, '.puml · .plantuml · .pu · .iuml · .wsd'),
+        ('zenuml-graphviz', 'ZenUML & Graphviz', {'ZenUML', 'Graphviz'}, '.zenuml · .dot · .gv'),
     )
     links, sections = [], []
-    for anchor, name, engines in groups:
+    for anchor, name, engines, extensions in groups:
         label = escape(name)
-        links.append(f'<a href="#{anchor}">{label}</a>')
         cases = [case for case in GALLERY['cases'] if case['engine'] in engines]
+        links.append(f'<a href="#{anchor}">{label} <span>{len(cases)}</span></a>')
         rows = []
         for _, wide, group in gallery_rows(cases):
             classes = 'diagram-row diagram-row-wide' if wide else 'diagram-row'
             rows.append(f'<div class="{classes}">' + ''.join(card(case, wide) for case in group) + '</div>')
         sections.append(f'<section class="diagram-section" aria-labelledby="{anchor}">'
-                        f'<h2 id="{anchor}">{label}</h2><div class="diagram-gallery">' + ''.join(rows) + '</div></section>')
+                        f'<h2 id="{anchor}">{label} <small>{extensions}</small></h2><div class="diagram-gallery">' + ''.join(rows) + '</div></section>')
     nav_label = t('Diagram engines', 'Движки диаграмм')
-    return f'<nav class="diagram-index" aria-label="{nav_label}">' + ''.join(links) + '</nav>' + ''.join(sections)
+    note = t('Open files directly or drop them into MDVu. PlantUML includes themes, C4 and ArchiMate offline.',
+             'Откройте файл в MDVu или перетащите его в окно. Темы PlantUML, C4 и ArchiMate работают офлайн.')
+    return (f'<nav class="diagram-index" aria-label="{nav_label}">' + ''.join(links)
+            + f'<span>{note}</span></nav>' + ''.join(sections))
 
 
 def diagram_demo(case_id, panel, lang):
@@ -388,8 +418,8 @@ def page(lang, section=None):
     def t(en, ru_text): return ru_text if ru else en
     home = '/mdvu/' + ('ru/' if ru else '')
     url = ORIGIN + home + (section + '/' if section else '')
-    title = t('MDVu — Ultrafast Markdown Viewer for Mac & Windows', 'MDVu — быстрый просмотрщик Markdown для Mac и Windows')
-    description = t('A superlight, ultracompact Markdown viewer for Mac and Windows. Read MD files, Mermaid, PlantUML and LaTeX offline. Native, free and open source.', 'Компактный просмотрщик Markdown и MD-файлов для Mac и Windows. Диаграммы Mermaid, PlantUML и формулы LaTeX работают офлайн. Бесплатно, открытый код.')
+    title = t('MDVu — Offline Markdown Viewer for Mac & Windows', 'MDVu — офлайн-просмотрщик Markdown для Mac и Windows')
+    description = t('An offline Markdown viewer for Mac and Windows. Read MD files, Mermaid, PlantUML and LaTeX offline. Native, free and open source.', 'Компактный просмотрщик Markdown и MD-файлов для Mac и Windows. Диаграммы Mermaid, PlantUML и формулы LaTeX работают офлайн. Бесплатно, открытый код.')
     app_description = description
     if section:
         title = t('Markdown Viewer Performance Comparison', 'Быстродействие просмотрщиков Markdown') if section == 'performance' else t('Markdown Diagrams: Mermaid, PlantUML, C4 & More', 'Диаграммы Markdown: Mermaid, PlantUML, C4 и другие')
@@ -399,23 +429,18 @@ def page(lang, section=None):
         windows_download = ' download' if WINDOWS else ''
         windows_arrow = '↓' if WINDOWS else '↗'
         return f'<div class="hero-buttons"><a class="button" data-download-platform="mac" href="{DOWNLOAD}" download>macOS · DMG ↓</a><a class="button button-outline" data-download-platform="win" href="{WINDOWS or REPO + "/releases"}"{windows_download}>Windows · MSI {windows_arrow}</a></div><div class="download-links"><a href="{REPO}/releases">{t("Other versions · portable ZIPs", "Другие версии · переносимые ZIP-архивы")} ↗</a></div>'
-    mac_command = 'xattr -dr com.apple.quarantine /Applications/mdvu.app'
-    mac_help = f"""<details id="macos-first-launch" class="macos-first-launch"><summary>{t('If macOS blocks MDVu', 'Если macOS блокирует MDVu')}</summary>
-<p>{t('Download MDVu from GitHub Releases and verify the SHA-256 of your DMG or ZIP. Move MDVu to Applications and try opening it. If macOS cannot verify the developer, choose System Settings → Privacy &amp; Security → Open Anyway.', 'Скачайте MDVu из GitHub Releases и проверьте SHA-256 файла DMG или ZIP. Перенесите MDVu в «Программы» и попробуйте открыть его. Если macOS не может проверить разработчика, выберите «Системные настройки → Конфиденциальность и безопасность → Всё равно открыть».')} <a href="{t('https://support.apple.com/en-us/102445', 'https://support.apple.com/ru-ru/102445')}">{t('Apple’s instructions', 'Инструкция Apple')}</a></p>
-<p>{t('You can also remove the quarantine attribute from this verified copy. Copy the command, run it in Terminal, then open MDVu again.', 'Можно также снять атрибут карантина с этой проверенной копии. Скопируйте команду, выполните её в Терминале и снова откройте MDVu.')}</p>
-<div class="install-command"><code>{mac_command}</code><button class="copy" type="button" data-copy="{mac_command}" aria-label="{t('Copy macOS first-launch command', 'Скопировать команду для запуска на macOS')}">{t('Copy', 'Копировать')}</button></div>
-<p>{t('For a home-folder installation, replace the path with', 'Если приложение установлено в домашнюю папку, замените путь на')} <code>"$HOME/Applications/mdvu.app"</code>. {t('If macOS reports malware or a damaged app after verification, discard that copy and download the installer again.', 'Если после проверки macOS сообщает о вредоносном ПО или повреждённом приложении, удалите эту копию и скачайте установщик заново.')}</p></details>"""
+    mac_help = f"""<details id="macos-first-launch" class="macos-first-launch"><summary>{t('How do I verify the Mac download?', 'Как проверить загрузку для Mac?')}</summary>
+<p>{t('Starting with 0.7.0, the app is signed with Developer ID and notarized by Apple. Compare the SHA-256 of your DMG or ZIP with the matching checksum on', 'Начиная с 0.7.0 приложение подписано сертификатом Developer ID и прошло нотарификацию Apple. Сверьте SHA-256 образа DMG или архива ZIP с контрольной суммой в')} <a href="{REPO}/releases">GitHub Releases ↗</a>.</p></details>"""
     faqs = [
         (t('Which version is available?', 'Какая версия доступна?'), t(f'The installers on this page are for MDVu {VERSION}. '+('Install it with the macOS DMG or Windows MSI, or choose portable ZIPs on GitHub Releases.' if WINDOWS else 'Download the macOS DMG or a portable ZIP on GitHub Releases. Windows packages are not available in this release.'), f'На странице доступны установщики MDVu {VERSION}. '+('Установите его из DMG для macOS или MSI для Windows. Переносимые ZIP-архивы доступны на GitHub Releases.' if WINDOWS else 'Скачайте DMG для macOS или переносимый ZIP-архив на GitHub Releases. В этом релизе пакетов для Windows нет.'))),
-        (t('What makes a Markdown viewer feel blazing fast?', 'За счёт чего MDVu работает быстро?'), t('Ultra-fast Markdown parsing comes from a shared Rust core. Native windows and diagram engines loaded only when needed keep the app supercompact. Cached SVGs speed up repeated opening; the comparison reports recorded size, memory and first-render times.', 'Общий парсер на Rust, нативные окна и движки диаграмм, которые загружаются по необходимости. Кеш SVG ускоряет повторное открытие документов. В таблице — реальные размер, память и время первого отображения на одном Mac.')),
-        (t('Why choose an ultra-small Markdown viewer?', 'Зачем нужен компактный просмотрщик Markdown?'), t('A lightweight viewer opens your documents without a full editor or note-taking workspace. MDVu uses the system WebKit or WebView2 engine and compressed diagram libraries for an ultra-compact app with built-in Markdown, math and diagrams.', 'Лёгкий просмотрщик открывает документы без полноценного редактора или рабочего пространства заметок. MDVu использует системный WebKit или WebView2 и сжатые библиотеки диаграмм: компактное приложение с Markdown, формулами и диаграммами внутри.')),
-        (t('What is a Markdown viewer?', 'Что такое просмотрщик Markdown?'), t('A Markdown viewer, also called an MD viewer, displays plain .md files as formatted documents, with readable headings, tables, code and links. MDVu provides a native Markdown preview on Mac and Windows, including offline math and diagram rendering.', 'Просмотрщик Markdown отображает обычные MD-файлы как оформленные документы: с заголовками, таблицами, кодом и ссылками. MDVu даёт нативный просмотр Markdown на Mac и Windows, включая локальное отображение формул и диаграмм.')),
+        (t('Does MDVu cache diagrams?', 'Как работает кеш диаграмм?'), t('MDVu stores rendered SVGs locally. When you reopen a file, unchanged diagrams can be read from the cache.', 'MDVu сохраняет SVG на диске. При повторном открытии файла неизменившиеся диаграммы загружаются из кеша.')),
+        (t('Can I open a diagram on its own?', 'Можно открыть диаграмму отдельным файлом?'), t('Open a Mermaid, PlantUML, ZenUML or Graphviz source file directly, or put its code in a fenced Markdown block.', 'Откройте исходный файл Mermaid, PlantUML, ZenUML или Graphviz либо вставьте код в блок Markdown с указанием языка.')),
         (t('Which Markdown files can I open?', 'Какие Markdown-файлы можно открыть?'), t('MDVu is an MD file viewer for .md, .markdown, .mdown and .mkd documents. Open a README, project documentation or a folder of notes directly from Finder, Explorer or the command line. The original Markdown files stay where they are.', 'MDVu открывает документы с расширениями .md, .markdown, .mdown и .mkd. Откройте README, документацию проекта или папку заметок прямо из Finder, Проводника или командной строки. Исходные Markdown-файлы остаются на своих местах.')),
         (t('Can I use MDVu as a live Markdown view?', 'Можно использовать MDVu для живого просмотра Markdown?'), t('MDVu is a dedicated viewer, not an editor. Write in your favorite editor and keep a live Markdown view beside it: saving the file refreshes the preview. Read, review and navigate without changing your workflow.', 'MDVu создан для просмотра. Пишите в любимом редакторе, а MDVu держите рядом: при сохранении файла документ обновляется автоматически. Это инструмент для чтения, проверки и навигации по Markdown.')),
         (t('Which systems are supported?', 'Какие системы поддерживаются?'), t('macOS 13+ on Apple Silicon and Intel; Windows 10/11 x64 with the Microsoft WebView2 runtime. Use DMG for Mac or MSI for Windows. Portable ZIPs cover Mac ARM, Universal, Intel and Windows x64. Windows distribution starts with 0.5.0.', 'macOS 13+ на Apple Silicon и Intel; Windows 10/11 x64 с Microsoft WebView2. Для Mac выбирайте DMG, для Windows — MSI. Portable ZIP: Mac ARM, Universal, Intel и Windows x64. Пакеты Windows выпускаются начиная с 0.5.0.')),
         (t('Does it really work offline?', 'Он действительно работает офлайн?'), t('Markdown, math and the bundled diagram engines render locally without a server, account or Java installation. Remote images or other external resources referenced by a document can still use the network. MDVu itself has no telemetry.', 'Markdown, формулы и встроенные движки диаграмм работают локально, без сервера, аккаунта и установки Java. Внешние изображения и другие удалённые ресурсы самого документа могут обращаться к сети. В MDVu нет телеметрии.')),
         (t('Can I open my Obsidian vault?', 'Можно открыть хранилище Obsidian?'), t('Yes. Open a folder or a Markdown file inside your vault. MDVu recognizes .obsidian and .git roots and supports callouts, wikilinks and media embeds. It does not run Obsidian plugins or replicate every vault feature.', 'Да. Откройте папку или Markdown-файл внутри хранилища. MDVu распознаёт корни .obsidian и .git, поддерживает выноски, вики-ссылки и медиа-вставки. Плагины Obsidian не запускаются; полного повторения всех его возможностей нет.')),
-        (t('Why might macOS show a first-launch warning?', 'Почему macOS может показать предупреждение при запуске?'), t('MDVu uses ad-hoc signing and is distributed without Apple notarization. See the first-launch instructions in the download section.', 'MDVu подписан ad-hoc и распространяется без нотариализации Apple. Инструкция по первому запуску находится в разделе скачивания.')),
+        (t('Is the Mac app signed?', 'Есть ли подпись у приложения для Mac?'), t('Yes, starting with MDVu 0.7.0. Both the Universal app and its disk image are notarized by Apple.', 'Да, с версии 0.7.0. Приложение Universal и образ диска проходят нотарификацию Apple.')),
         (t('Is it free for commercial use?', 'Можно использовать бесплатно в работе?'), t('Yes. MDVu is released under the MIT license, with no subscription or paid feature tier. Bundled third-party components retain their own licenses, listed in the repository.', 'Да. MDVu распространяется под лицензией MIT, без подписки и платных уровней функций. Встроенные сторонние компоненты сохраняют собственные лицензии, перечисленные в репозитории.')),
     ]
     structured = {'@context':'https://schema.org','@graph':[
@@ -431,13 +456,13 @@ def page(lang, section=None):
     language_link = '<a class="language" href="/mdvu/'+(section+'/' if section else '')+'" lang="en" hreflang="en">EN</a>' if ru else ''
     nav_html = ''.join(f'<a href="{ident}">{label}</a>' for label,ident in nav)
     features = [
-        ('01','macOS & Windows',t('Native windows, standard shortcuts and file dialogs. Open a document or folder, use the outline, search and zoom.', 'Нативные окна, стандартные горячие клавиши и файловые диалоги. Документы и папки, оглавление, поиск и масштабирование.'),'AppKit · Win32'),
-        ('02',t('Diagrams and math','Диаграммы и формулы'),t('Mermaid, PlantUML, ZenUML and LaTeX formulas render offline. No plugins, diagram server or Java installation.', 'Mermaid, PlantUML, ZenUML и формулы LaTeX работают офлайн. Без плагинов, сервера диаграмм и установки Java.'),'Mermaid · PlantUML · ZenUML'),
-        ('03',t('Local files','Локальные файлы'),t('Read your existing Markdown files and Obsidian vaults. Updates appear when you save. No account or telemetry.', 'Читайте существующие Markdown-файлы и хранилища Obsidian. Изменения отображаются при сохранении. Без аккаунта и телеметрии.'),'MIT · open source'),
+        (t('Files and folders','Файлы и папки'), t('Open a project folder or an Obsidian vault. Follow relative links and return to your place with Back.', 'Откройте папку проекта или хранилище Obsidian. Переходите по ссылкам и возвращайтесь к прежней строке кнопкой «Назад».')),
+        (t('Outline and search','Оглавление и поиск'), t('Jump to a heading in the sidebar. Search across formatted text and labels in diagrams.', 'Выберите заголовок на боковой панели. Поиск находит текст и в документе, и в подписях диаграмм.')),
+        (t('Reload on save','Обновление при сохранении'), t('Keep your editor beside MDVu. When you save a file, the view updates at your reading position.', 'Поставьте окно MDVu рядом с редактором. После сохранения текст обновится на том же месте.')),
     ]
-    features_html = ''.join(f'<article class="principle"><span class="index">{n} /</span><h3>{h}</h3><p>{p}</p><span class="principle-tag">{tag}</span></article>' for n,h,p,tag in features)
+    features_html = ''.join(f'<article class="principle"><h3>{h}</h3><p>{p}</p></article>' for h,p in features)
     diagram_formats = [
-        ('Mermaid', 'D001', t('Flowcharts, sequences, ER models, Gantt, pie charts, timelines and more.', 'Блок-схемы, последовательности, ER-модели, Gantt, круговые диаграммы, временные шкалы и другое.')),
+        ('Mermaid 13', 'D001', t('Flowcharts, sequences, ER, Gantt, JSON, YAML, c4-beta and embedded diagrams.', 'Блок-схемы, последовательности, ER, Гант, JSON, YAML, c4-beta и вложенные диаграммы.')),
         ('PlantUML', 'D038', t('UML, networks, JSON/YAML, wireframes and mind maps. No Java required.', 'UML, сети, JSON/YAML, прототипы интерфейсов и интеллект-карты. Без установки Java.')),
         ('ZenUML', 'D014', t('Sequence diagrams with calls, conditions and loops in concise code-like syntax.', 'Диаграммы последовательностей: вызовы, условия и циклы в компактном синтаксисе, похожем на код.')),
         ('Graphviz · DOT', 'D090', t('Directed graphs with Graphviz layout via Viz.js, inside @startdot blocks.', 'Ориентированные графы с компоновкой Graphviz через Viz.js, в блоках @startdot.')),
@@ -451,7 +476,7 @@ def page(lang, section=None):
         ('MkDocs',t('Admonitions with !!!, ??? and ???+ syntax.', 'Блоки примечаний с синтаксисом !!!, ??? и ???+.')),
         ('Docusaurus / VuePress',t('Fenced :::note, :::tip, :::warning and :::danger containers.', 'Контейнеры :::note, :::tip, :::warning и :::danger.')),
         ('CriticMarkup',t('Additions, deletions, substitutions, highlights and review comments.', 'Добавления, удаления, замены, выделение и комментарии рецензента.')),
-        (t('And the useful details','И важные детали'),t('YAML frontmatter, GitLab TOC tokens, subscript, superscript and underline.', 'YAML frontmatter, оглавление GitLab, нижние и верхние индексы, подчёркивание.')),
+        (t('Metadata and text styles','Метаданные и стили текста'),t('YAML frontmatter, GitLab TOC tokens, subscript, superscript and underline.', 'YAML frontmatter, оглавление GitLab, нижние и верхние индексы, подчёркивание.')),
     ]
     dialect_html = ''.join(f'<div><h4>{h}</h4><p>{p}</p></div>' for h,p in dialects)
     faq_items = [f'<details><summary>{q}<span aria-hidden="true">+</span></summary><p>{a}</p></details>' for q,a in faqs]
@@ -477,7 +502,7 @@ def page(lang, section=None):
 <main id="main">
 <section class="hero container" aria-labelledby="hero-title"><div class="hero-copy">
 <h1 id="hero-title"><span class="hero-category">MDVu · macOS &amp; Windows</span>{t('Markdown<br><span>viewer.</span>', 'Просмотрщик<br><span>Markdown.</span>')}</h1>
-<p class="hero-description">{t('A superfast, ultracompact Markdown viewer. Mermaid, PlantUML, ZenUML and LaTeX built in. Open your files and folders, follow links, search and zoom. All rendered locally.', 'Быстрый и компактный просмотрщик Markdown. Mermaid, PlantUML, ZenUML и LaTeX уже внутри. Открывайте файлы и папки, переходите по ссылкам, ищите и меняйте масштаб. Всё рендерится локально.')}</p>
+<p class="hero-description">{t('Open a README, a folder of notes or an architecture document. MDVu renders Mermaid, PlantUML, ZenUML and LaTeX locally, even without a network connection.', 'Откройте README, папку заметок или описание архитектуры. MDVu отображает диаграммы Mermaid, PlantUML, ZenUML и формулы LaTeX без подключения к сети.')}</p>
 {download_buttons()}
 <p class="hero-meta">macOS 13+ <span>·</span> Windows 10/11 x64 <span>·</span> {t('Free · MIT','Бесплатно · MIT')}</p>
 <div class="hero-terminal"><span aria-hidden="true">$</span><code>brew install --cask stpork/tap/mdvu</code><button class="copy" type="button" data-copy="brew install --cask stpork/tap/mdvu" aria-label="{t('Copy Homebrew command','Скопировать команду Homebrew')}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V3H3v13h5"/></svg></button></div>
@@ -485,33 +510,33 @@ def page(lang, section=None):
 <div class="container comparison-section">{landing_comparison(lang)}</div>
 <section class="section container overview" id="why" aria-label="{t('Overview','Обзор')}"><div class="principles">{features_html}</div></section>
 
-<section class="feature-section section" id="features"><div class="container"><div class="split-heading"><div><p class="eyebrow">{t('FEATURES','ВОЗМОЖНОСТИ')}</p><h2>{t('Markdown, diagrams<br>and math.','Markdown, диаграммы<br>и формулы.')}</h2></div><p>{t('From notes and formulas to software architecture. Markdown dialects and diagram engines built in, with local rendering on Mac and Windows.', 'От заметок и формул до архитектуры систем. Диалекты Markdown и движки диаграмм встроены и работают локально на Mac и Windows.')}</p></div>
+<section class="feature-section section" id="features"><div class="container"><div class="split-heading"><h2>{t('Markdown examples','Примеры Markdown')}</h2><p>{t('Select a tab to compare the source with the rendered document.', 'Выберите вкладку, чтобы сопоставить исходный код с результатом.')}</p></div>
 <div class="demo"><div class="demo-tabs"><div class="demo-tablist" role="tablist" aria-label="{t('Rendering examples','Примеры отображения')}"><button type="button" role="tab" id="tab-architecture" aria-controls="panel-architecture" aria-selected="true">{t('Architecture','Архитектура')}</button><button type="button" role="tab" id="tab-classes" aria-controls="panel-classes" aria-selected="false" tabindex="-1">{t('Classes','Классы')}</button><button type="button" role="tab" id="tab-flowcharts" aria-controls="panel-flowcharts" aria-selected="false" tabindex="-1">{t('Flowcharts','Блок-схемы')}</button><button type="button" role="tab" id="tab-sequence" aria-controls="panel-sequence" aria-selected="false" tabindex="-1">{t('Sequence','Последовательности')}</button><button type="button" role="tab" id="tab-math" aria-controls="panel-math" aria-selected="false" tabindex="-1">{t('Math','Формулы')}</button><button type="button" role="tab" id="tab-callouts" aria-controls="panel-callouts" aria-selected="false" tabindex="-1">{t('Callouts','Выноски')}</button></div><a class="demo-more" href="{home}diagrams/">{t('More…','Ещё…')}</a></div>
 {diagram_demo('D110', 'architecture', lang)}
 {diagram_demo('D040', 'classes', lang)}
 {diagram_demo('D001', 'flowcharts', lang)}
 {diagram_demo('D010', 'sequence', lang)}
-<div class="demo-panel" id="panel-math" role="tabpanel" aria-labelledby="tab-math" tabindex="0"><div class="source-pane"><span class="pane-label">research.md</span><pre><code><span class="code-muted">## A little mathematical beauty</span>
+<div class="demo-panel" id="panel-math" role="tabpanel" aria-labelledby="tab-math" tabindex="0"><div class="source-pane"><span class="pane-label">research.md</span><pre><code><span class="code-muted">## Euler’s identity and the Gaussian integral</span>
 
 Euler’s identity: <span class="code-blue">$e^&#123;i\\pi&#125; + 1 = 0$</span>
 
 <span class="code-blue">$$</span>
 \\int_&#123;-\\infty&#125;^&#123;\\infty&#125; e^&#123;-x^2&#125; dx
   = \\sqrt&#123;\\pi&#125;
-<span class="code-blue">$$</span></code></pre><span class="source-note">LaTeX → KaTeX → MathML</span></div><div class="render-pane content-preview" data-preview-content="preview-math">{preview_button(t('Enlarge Math','Увеличить формулы'))}<span class="pane-label">{t('MATHEMATICS, NOT SCREENSHOTS','МАТЕМАТИКА, А НЕ СКРИНШОТЫ')}</span><div class="math-demo" id="preview-math"><math display="block"><msup><mi>e</mi><mrow><mi>i</mi><mi>π</mi></mrow></msup><mo>+</mo><mn>1</mn><mo>=</mo><mn>0</mn></math><math display="block"><msubsup><mo>∫</mo><mrow><mo>−</mo><mi>∞</mi></mrow><mi>∞</mi></msubsup><msup><mi>e</mi><mrow><mo>−</mo><msup><mi>x</mi><mn>2</mn></msup></mrow></msup><mi>d</mi><mi>x</mi><mo>=</mo><msqrt><mi>π</mi></msqrt></math></div><p>{t('Inline equations and display math, rendered with native browser MathML. No formula-font downloads.', 'Строчные и блочные формулы через нативный MathML. Без скачивания шрифтов для формул.')}</p></div></div>
-<div class="demo-panel" id="panel-callouts" role="tabpanel" aria-labelledby="tab-callouts" tabindex="0"><div class="source-pane"><span class="pane-label">notes.md</span><pre><code><span class="code-blue">&gt; [!NOTE] Stay in context</span>
-&gt; Your best ideas deserve a little space.
+<span class="code-blue">$$</span></code></pre><span class="source-note">LaTeX → KaTeX → MathML</span></div><div class="render-pane content-preview" data-preview-content="preview-math">{preview_button(t('Enlarge Math','Увеличить формулы'))}<span class="pane-label">{t('KaTeX · MathML','KaTeX · MathML')}</span><div class="math-demo" id="preview-math"><math display="block"><msup><mi>e</mi><mrow><mi>i</mi><mi>π</mi></mrow></msup><mo>+</mo><mn>1</mn><mo>=</mo><mn>0</mn></math><math display="block"><msubsup><mo>∫</mo><mrow><mo>−</mo><mi>∞</mi></mrow><mi>∞</mi></msubsup><msup><mi>e</mi><mrow><mo>−</mo><msup><mi>x</mi><mn>2</mn></msup></mrow></msup><mi>d</mi><mi>x</mi><mo>=</mo><msqrt><mi>π</mi></msqrt></math></div><p>{t('Inline equations and display math, rendered with native browser MathML. No formula-font downloads.', 'Строчные и блочные формулы через нативный MathML. Без скачивания шрифтов для формул.')}</p></div></div>
+<div class="demo-panel" id="panel-callouts" role="tabpanel" aria-labelledby="tab-callouts" tabindex="0"><div class="source-pane"><span class="pane-label">notes.md</span><pre><code><span class="code-blue">&gt; [!NOTE] Diagram cache</span>
+&gt; MDVu stores rendered diagrams as SVG files.
 
-<span class="code-blue">&gt; [!TIP] Keep exploring</span>
-&gt; Follow [[Architecture|the bigger picture]].</code></pre><span class="source-note">Obsidian · MkDocs · Docusaurus · VuePress</span></div><div class="render-pane content-preview" data-preview-content="preview-callouts">{preview_button(t('Enlarge Callouts','Увеличить выноски'))}<span class="pane-label">{t('GIVE THE IMPORTANT BITS A VOICE','ВАЖНОЕ НЕ ОСТАНЕТСЯ НЕЗАМЕЧЕННЫМ')}</span><div class="callouts-demo" id="preview-callouts"><div class="callout note"><strong>ⓘ Stay in context</strong><p>Your best ideas deserve a little space.</p></div><div class="callout tip"><strong>◇ Keep exploring</strong><p>Follow <span class="inline-link">the bigger picture</span>.</p></div></div><p>{t('Familiar syntax, readable structure. Your notes keep their meaning when you open them here.', 'Привычный синтаксис, понятная структура. Здесь ваши заметки сохраняют смысл и оформление.')}</p></div></div>
+<span class="code-blue">&gt; [!TIP] Renderer setup</span>
+&gt; Follow [[Architecture|the architecture notes]].</code></pre><span class="source-note">Obsidian · MkDocs · Docusaurus · VuePress</span></div><div class="render-pane content-preview" data-preview-content="preview-callouts">{preview_button(t('Enlarge Callouts','Увеличить выноски'))}<span class="pane-label">{t('Obsidian callouts','Выноски Obsidian')}</span><div class="callouts-demo" id="preview-callouts"><div class="callout note"><strong>ⓘ Diagram cache</strong><p>MDVu stores rendered diagrams as SVG files.</p></div><div class="callout tip"><strong>◇ Renderer setup</strong><p>Follow <span class="inline-link">the architecture notes</span>.</p></div></div><p>{t('The link uses an alias for Architecture.md.', 'Текст ссылки задан после вертикальной черты в ссылке на Architecture.md.')}</p></div></div>
 </div>
 <div class="feature-group"><h3>{t('Diagram formats','Форматы диаграмм')}</h3><div class="dialects">{formats_html}</div></div>
 <div class="feature-group"><h3>{t('Markdown dialects','Диалекты Markdown')}</h3><div class="dialects">{dialect_html}</div></div></div></section>
 
-<section class="download-section" id="download"><div class="container download-layout"><div><img src="/mdvu/assets/icon.webp" width="88" height="88" loading="lazy" alt="MDVu"><p class="eyebrow">{t('INSTALLATION','УСТАНОВКА')}</p><h2>{t('Download MDVu','Скачать MDVu')}</h2><p>{t('DMG for Mac. MSI for Windows. Portable archives on GitHub Releases.', 'DMG для Mac. MSI для Windows. Portable-архивы в GitHub Releases.')}</p>{download_buttons()}{'' if WINDOWS else '<p class="download-meta">'+t('Windows MSI will be published with 0.5.0.', 'Windows MSI будет опубликован с релизом 0.5.0.')+'</p>'}<p class="portable-note">{t('Portable ZIPs: macOS ARM · Universal · Intel · Windows x64. All available variants live on GitHub Releases.', 'Portable ZIP: macOS ARM · Universal · Intel · Windows x64. Все доступные варианты — в GitHub Releases.')}</p></div><div class="install-card"><div class="install-heading"><span class="terminal-icon" aria-hidden="true">&gt;_</span><h3>Homebrew · macOS</h3></div><p>{t('Already using Homebrew? Install the app and its command-line tool together.', 'Пользуетесь Homebrew? Установите приложение и инструмент командной строки вместе.')}</p><div class="install-command"><code>brew install --cask stpork/tap/mdvu</code><button class="copy" type="button" data-copy="brew install --cask stpork/tap/mdvu" aria-label="{t('Copy Homebrew command','Скопировать команду Homebrew')}">{t('Copy','Копировать')}</button></div><div class="install-step"><span>01</span><p>{t('Mac: open the DMG and drag MDVu into Applications, or install with Homebrew.', 'Mac: откройте DMG и перенесите MDVu в «Программы» или установите через Homebrew.')}</p></div><div class="install-step"><span>02</span><p>{t('Windows: run the MSI for a current-user or all-user install. WebView2 must be installed. Then open a file or folder.', 'Windows: запустите MSI для текущего пользователя или всех пользователей. Требуется WebView2. Затем откройте файл или папку.')}</p></div>{mac_help}</div></div></section>
-<section class="section container faq-section"><div><p class="eyebrow">FAQ</p><h2>{t('Questions and answers','Вопросы и ответы')}</h2><p>{t('More details in the','Подробнее — в')} <a href="{REPO}#readme">README ↗</a></p></div><div class="faq">{faq_html}</div></section>
+<section class="download-section" id="download"><div class="container download-layout"><div><h2>{t('Download MDVu','Скачать MDVu')} {VERSION}</h2><p>{t('DMG for Mac. MSI for Windows. Portable archives on GitHub Releases.', 'DMG для Mac. MSI для Windows. Portable-архивы в GitHub Releases.')}</p>{download_buttons()}{'' if WINDOWS else '<p class="download-meta">'+t('Windows MSI will be published with 0.5.0.', 'Windows MSI будет опубликован с релизом 0.5.0.')+'</p>'}<p class="portable-note">{t('Portable ZIPs: macOS ARM · Universal · Intel · Windows x64. All available variants live on GitHub Releases.', 'Portable ZIP: macOS ARM · Universal · Intel · Windows x64. Все доступные варианты — в GitHub Releases.')}</p></div><div class="install-card"><div class="install-heading"><span class="terminal-icon" aria-hidden="true">&gt;_</span><h3>Homebrew · macOS</h3></div><p>{t('Already using Homebrew? Install the app and its command-line tool together.', 'Пользуетесь Homebrew? Установите приложение и инструмент командной строки вместе.')}</p><div class="install-command"><code>brew install --cask stpork/tap/mdvu</code><button class="copy" type="button" data-copy="brew install --cask stpork/tap/mdvu" aria-label="{t('Copy Homebrew command','Скопировать команду Homebrew')}">{t('Copy','Копировать')}</button></div><div class="install-step"><span>01</span><p>{t('Mac: open the DMG and drag MDVu into Applications, or install with Homebrew.', 'Mac: откройте DMG и перенесите MDVu в «Программы» или установите через Homebrew.')}</p></div><div class="install-step"><span>02</span><p>{t('Windows: run the MSI for a current-user or all-user install. WebView2 must be installed. Then open a file or folder.', 'Windows: запустите MSI для текущего пользователя или всех пользователей. Требуется WebView2. Затем откройте файл или папку.')}</p></div>{mac_help}</div></div></section>
+<section class="section container faq-section"><div><h2>{t('Questions and answers','Вопросы и ответы')}</h2><p>{t('More details in the','Подробнее — в')} <a href="{REPO}#readme">README ↗</a></p></div><div class="faq">{faq_html}</div></section>
 </main>
-<footer class="container footer"><a class="brand" href="{'/mdvu/ru/' if ru else '/mdvu/'}"><img src="/mdvu/assets/icon.webp" width="28" height="28" loading="lazy" alt=""><span>MDVu<span class="brand-dot">.</span></span></a><p>Markdown · Mermaid · PlantUML · ZenUML</p><nav aria-label="{t('Footer navigation','Ссылки в подвале')}"><a href="{REPO}/blob/develop/LICENSE">MIT License</a><a href="{REPO}/releases">{t('Changelog','Релизы')}</a><a href="{REPO}/issues">{t('Feedback','Обратная связь')} ↗</a></nav><small><a href="mailto:finndebear@gmail.com">© 2026 Finn de Bear</a></small></footer>
+<footer class="container footer"><a class="brand" href="{'/mdvu/ru/' if ru else '/mdvu/'}"><img src="/mdvu/assets/icon.webp" width="28" height="28" loading="lazy" alt=""><span>MDVu<span class="brand-dot">.</span></span></a><p>Markdown · Mermaid · PlantUML · ZenUML</p><nav aria-label="{t('Footer navigation','Ссылки в подвале')}"><a href="/mdvu/privacy/#{lang}">{t('Privacy','Конфиденциальность')}</a><a href="{REPO}/blob/develop/LICENSE">MIT License</a><a href="{REPO}/releases">{t('Changelog','Релизы')}</a><a href="{REPO}/issues">{t('Feedback','Обратная связь')} ↗</a></nav><small><a href="mailto:finndebear@gmail.com">© 2026 Finn de Bear</a></small></footer>
 <dialog class="image-dialog" aria-label="{t('Image preview','Просмотр изображения')}"><button type="button" class="close-dialog" aria-label="{t('Close preview','Закрыть изображение')}">✕</button><div class="preview-content" hidden></div><img width="1440" height="1760" alt="{t('Full MDVu application screenshot','Полный скриншот приложения MDVu')}"></dialog><div class="toast" role="status" aria-live="polite"></div>
 </body></html>'''
     if section:
@@ -520,10 +545,21 @@ Euler’s identity: <span class="code-blue">$e^&#123;i\\pi&#125; + 1 = 0$</span>
             content = '<section class="section container" id="performance"><h1 class="page-title">'+heading+'</h1>'+full_pass_observations(lang)+diagram_comparison(lang)+'</section>'
         else:
             count = len(GALLERY['cases'])
-            proof = GALLERY.get('catalogueVerification', {})
-            version = escape(proof.get('version', CURRENT['version']))
-            verification_url = escape(proof.get('workflow', '/mdvu/data/verification-2026-12-06.json'))
-            content = '<section class="section gallery-page"><div class="page-heading"><h1 class="page-title">'+heading+'</h1><p>'+t(f'{count} examples verified in the published MDVu {version} release on macOS (WebKit) and Windows (WebView2).', f'{count} примеров проверены в опубликованной версии MDVu {version} на macOS (WebKit) и Windows (WebView2).')+'</p><p><a href="/mdvu/data/test-diagrams-current.md">'+t('Download the Markdown catalogue','Скачать каталог в Markdown')+' ↓</a></p><p>'+t('Open or drop standalone Mermaid (.mmd, .mermaid), PlantUML (.puml, .plantuml, .pu, .iuml, .wsd), ZenUML (.zenuml), or Graphviz (.dot, .gv) sources. The offline PlantUML engine includes the built-in themes, C4 and ArchiMate. See the verification data for tested limits.', 'Открывайте или перетаскивайте файлы Mermaid (.mmd, .mermaid), PlantUML (.puml, .plantuml, .pu, .iuml, .wsd), ZenUML (.zenuml) и Graphviz (.dot, .gv). Офлайн-движок PlantUML включает встроенные темы, C4 и ArchiMate. Проверенные ограничения перечислены в данных проверки.')+' <a href="'+verification_url+'">'+t('Verification','Данные проверки')+'</a></p></div>'+diagram_gallery(lang)+'</section>'
+            proof = GALLERY['catalogueVerification']
+            verification_url = escape(proof['evidence'])
+            examples = t(f'{count} examples rendered in MDVu on macOS with WebKit.', f'{count} примера из сборки MDVu для macOS. Проверено в WebKit.')
+            download = t('Download Markdown', 'Скачать Markdown')
+            verified = t('Test results', 'Результаты проверки')
+            nested = t('Embedded diagrams', 'Вложенные диаграммы')
+            new_in = t('Added in MDVu 0.7.0', 'В MDVu с версии 0.7.0')
+            content = (f'<section class="section gallery-page"><div class="page-heading">'
+                       f'<h1 class="page-title">{heading}</h1>'
+                       f'<p>{examples} <a href="{verification_url}">{verified}</a></p>'
+                       f'<a class="catalogue-download" href="/mdvu/data/test-diagrams-current.md" download>{download} ↓</a></div>'
+                       f'<div class="catalogue-update"><strong>Mermaid 13</strong>'
+                       f'<a href="#D116">JSON</a><a href="#D117">YAML</a>'
+                       f'<a href="#D118">c4-beta</a><a href="#D119">{nested}</a>'
+                       f'<span>{new_in}</span></div>' + diagram_gallery(lang) + '</section>')
         html = re.sub(r'(<main[^>]*>).*?(</main>)', lambda m: m[1]+content+m[2], html, flags=re.S)
         if section == 'performance':
             html = re.sub(r'<dialog .*?</dialog>', '', html, flags=re.S)

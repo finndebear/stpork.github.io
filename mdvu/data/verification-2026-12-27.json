@@ -1,0 +1,384 @@
+{
+  "stage": "candidate",
+  "commit": "bcedc2a8111697a43420481cbf141dc412ac6a7d",
+  "verifiedAt": "2026-12-27",
+  "catalogue": {
+    "count": 84,
+    "runtimeManifest": {
+      "compression": "Brotli / .br, quality 11, lgwin 24",
+      "packages": {
+        "@mermaid-js/layout-elk": "13.0.0",
+        "@plantuml/core": "1.2026.10",
+        "@viz-js/viz": "3.32.0",
+        "elkjs": "0.12.2",
+        "esbuild": "0.28.2",
+        "katex": "0.19.2",
+        "mermaid": "13.0.0"
+      },
+      "stdlib": {
+        "c4": {
+          "version": "2.14.0",
+          "license": "MIT",
+          "url": "https://raw.githubusercontent.com/plantuml/plantuml/v1.2026.10/src/main/teavm/stdlib/c4.min.js",
+          "sha256": "455ba941efb5b1bed8de33dd2f55db53c7be0de7f86aabe04bcbc3d1024051e7"
+        },
+        "archimate": {
+          "version": "3.2.2",
+          "license": "MIT",
+          "url": "https://raw.githubusercontent.com/plantuml/plantuml/v1.2026.10/src/main/teavm/stdlib/archimate.min.js",
+          "sha256": "71474d49e5c0cbfa47d5f41c3fc7656f6715acb431678957d8e84e20564a1256"
+        }
+      },
+      "assets": {
+        "mermaid": {
+          "sourceBytes": 4173753,
+          "compressedBytes": 1094995,
+          "sha256": "57dd97fe74ea30c42cf81c0645710fc18a424b8df33f6170db9b9d6c66d62406"
+        },
+        "plantuml": {
+          "sourceBytes": 5165798,
+          "compressedBytes": 1240642,
+          "sha256": "603900804307db58078cd48ba0bf15e79ee2b614a1b0f4278ed48301d2e8cd35"
+        },
+        "katex": {
+          "sourceBytes": 273210,
+          "compressedBytes": 63061,
+          "sha256": "93e0028631ad79eb1e6bf58885e18023f556c00e419ca3a74561b149407a1674"
+        }
+      }
+    },
+    "fixtureSha256": "3766f5b26fbcf0fba95ca9c036b5dc413a94cc4b9465a9cd3eb0ff1e53cd6f5b",
+    "macOSVisible": true,
+    "macOSVisibleCases": [
+      "D001",
+      "D002",
+      "D003",
+      "D004",
+      "D005",
+      "D006",
+      "D007",
+      "D008",
+      "D009",
+      "D010",
+      "D011",
+      "D012",
+      "D013",
+      "D014",
+      "D015",
+      "D016",
+      "D017",
+      "D018",
+      "D020",
+      "D021",
+      "D022",
+      "D023",
+      "D024",
+      "D025",
+      "D027",
+      "D028",
+      "D029",
+      "D030",
+      "D031",
+      "D032",
+      "D033",
+      "D034",
+      "D035",
+      "D036",
+      "D038",
+      "D039",
+      "D040",
+      "D041",
+      "D042",
+      "D043",
+      "D044",
+      "D045",
+      "D046",
+      "D047",
+      "D048",
+      "D049",
+      "D050",
+      "D051",
+      "D052",
+      "D053",
+      "D054",
+      "D055",
+      "D057",
+      "D059",
+      "D060",
+      "D063",
+      "D065",
+      "D075",
+      "D076",
+      "D077",
+      "D078",
+      "D079",
+      "D080",
+      "D090",
+      "D091",
+      "D092",
+      "D093",
+      "D100",
+      "D101",
+      "D102",
+      "D103",
+      "D104",
+      "D105",
+      "D106",
+      "D110",
+      "D111",
+      "D112",
+      "D113",
+      "D114",
+      "D115",
+      "D116",
+      "D117",
+      "D118",
+      "D119"
+    ],
+    "note": "Local catalogue at the recorded fixture hash, including changes after the engine commit. Verified in macOS WebKit via the content audit. No Windows run in this series."
+  },
+  "macOS": {
+    "machine": "Apple M4 Pro · 24 GiB · macOS 27.3.1",
+    "binarySha256": "a83243bb8948e6350caeab29e0de110c65e38a73bbcdd043b4cba760c1a85719",
+    "coreSha256": "5ff6011a6b7ab8b4f074679b70f1c2f860e606d0b59c19bc9a663821f44f15c2",
+    "installedBytes": 7071631,
+    "measurements": {
+      "diagram": {
+        "cold": {
+          "document": "diagram-control.md",
+          "sourceSha256": "d537cc4ad3648c267450abad1e325aab712c1409781d2fd8d5cfdfc43660ea46",
+          "verifiedEof": true,
+          "steps": 2,
+          "viewport": [
+            819,
+            794
+          ],
+          "readyMs": 741.1,
+          "cacheBefore": 0,
+          "cacheAfter": 1,
+          "ramAt8sMiB": 97.863,
+          "ramAfterEofMiB": 94.41,
+          "peakMiB": 256.176
+        },
+        "warm": {
+          "document": "diagram-control.md",
+          "sourceSha256": "d537cc4ad3648c267450abad1e325aab712c1409781d2fd8d5cfdfc43660ea46",
+          "verifiedEof": true,
+          "steps": 2,
+          "viewport": [
+            819,
+            794
+          ],
+          "readyMs": 489.7,
+          "cacheBefore": 1,
+          "cacheAfter": 1,
+          "ramAt8sMiB": 86.879,
+          "ramAfterEofMiB": 83.347,
+          "peakMiB": 192.675
+        }
+      },
+      "light": {
+        "cold": {
+          "document": "common-test-light.md",
+          "sourceSha256": "ee007297552fa4a610332da70869687fa34c3a1f8cb0b36b00165168014dfde0",
+          "verifiedEof": true,
+          "steps": 70,
+          "viewport": [
+            819,
+            794
+          ],
+          "readyMs": 511.3,
+          "cacheBefore": 0,
+          "cacheAfter": 0,
+          "ramAt8sMiB": 122.535,
+          "ramAfterEofMiB": 154.989,
+          "peakMiB": 885.834
+        },
+        "warm": {
+          "document": "common-test-light.md",
+          "sourceSha256": "ee007297552fa4a610332da70869687fa34c3a1f8cb0b36b00165168014dfde0",
+          "verifiedEof": true,
+          "steps": 70,
+          "viewport": [
+            819,
+            794
+          ],
+          "readyMs": 512.6,
+          "cacheBefore": 0,
+          "cacheAfter": 0,
+          "ramAt8sMiB": 122.722,
+          "ramAfterEofMiB": 153.927,
+          "peakMiB": 857.88
+        }
+      },
+      "complete": {
+        "cold": {
+          "document": "test-complete.md",
+          "sourceSha256": "1758df456e7b9f3a1a0445d4f4c6ca9bd72ca6408dd0cb3a2d69e27cbcc662cd",
+          "verifiedEof": true,
+          "steps": 245,
+          "viewport": [
+            819,
+            794
+          ],
+          "readyMs": 505.2,
+          "cacheBefore": 0,
+          "cacheAfter": 93,
+          "ramAt8sMiB": 144.582,
+          "ramAfterEofMiB": 243.755,
+          "peakMiB": 1315.039
+        },
+        "warm": {
+          "document": "test-complete.md",
+          "sourceSha256": "1758df456e7b9f3a1a0445d4f4c6ca9bd72ca6408dd0cb3a2d69e27cbcc662cd",
+          "verifiedEof": true,
+          "steps": 261,
+          "viewport": [
+            819,
+            794
+          ],
+          "readyMs": 564.2,
+          "cacheBefore": 93,
+          "cacheAfter": 93,
+          "ramAt8sMiB": 159.957,
+          "ramAfterEofMiB": 240.865,
+          "peakMiB": 1053.289
+        }
+      },
+      "heavy": {
+        "cold": {
+          "document": "test-heavy.md",
+          "sourceSha256": "7c0543f86ca09f1f43d6e2fd4d92e5a36ebb1eeaf652dbb4a01bcc10a4276f74",
+          "verifiedEof": true,
+          "steps": 887,
+          "viewport": [
+            819,
+            794
+          ],
+          "readyMs": 538.2,
+          "cacheBefore": 0,
+          "cacheAfter": 311,
+          "ramAt8sMiB": 166.738,
+          "ramAfterEofMiB": 567.539,
+          "peakMiB": 1408.385
+        },
+        "warm": {
+          "document": "test-heavy.md",
+          "sourceSha256": "7c0543f86ca09f1f43d6e2fd4d92e5a36ebb1eeaf652dbb4a01bcc10a4276f74",
+          "verifiedEof": true,
+          "steps": 920,
+          "viewport": [
+            819,
+            794
+          ],
+          "readyMs": 1078.0,
+          "cacheBefore": 311,
+          "cacheAfter": 311,
+          "ramAt8sMiB": 230.489,
+          "ramAfterEofMiB": 351.07,
+          "peakMiB": 1352.306
+        }
+      }
+    },
+    "mermaidTiming": {
+      "cold": {
+        "medianMs": 663.3,
+        "minMs": 627.6,
+        "maxMs": 741.1,
+        "samples": [
+          {
+            "readyMs": 741.1,
+            "cacheBefore": 0,
+            "cacheAfter": 1
+          },
+          {
+            "readyMs": 627.6,
+            "cacheBefore": 0,
+            "cacheAfter": 1
+          },
+          {
+            "readyMs": 663.3,
+            "cacheBefore": 0,
+            "cacheAfter": 1
+          }
+        ]
+      },
+      "warm": {
+        "medianMs": 515.7,
+        "minMs": 489.7,
+        "maxMs": 520.1,
+        "samples": [
+          {
+            "readyMs": 489.7,
+            "cacheBefore": 1,
+            "cacheAfter": 1
+          },
+          {
+            "readyMs": 520.1,
+            "cacheBefore": 1,
+            "cacheAfter": 1
+          },
+          {
+            "readyMs": 515.7,
+            "cacheBefore": 1,
+            "cacheAfter": 1
+          }
+        ]
+      }
+    },
+    "heavyTiming": {
+      "cold": {
+        "medianMs": 553.8,
+        "minMs": 538.2,
+        "maxMs": 577.1,
+        "samples": [
+          {
+            "readyMs": 538.2,
+            "cacheBefore": 0,
+            "cacheAfter": 311
+          },
+          {
+            "readyMs": 553.8,
+            "cacheBefore": 0,
+            "cacheAfter": 311
+          },
+          {
+            "readyMs": 577.1,
+            "cacheBefore": 0,
+            "cacheAfter": 311
+          }
+        ]
+      },
+      "warm": {
+        "medianMs": 889.4,
+        "minMs": 716.6,
+        "maxMs": 1078.0,
+        "samples": [
+          {
+            "readyMs": 1078.0,
+            "cacheBefore": 311,
+            "cacheAfter": 311
+          },
+          {
+            "readyMs": 889.4,
+            "cacheBefore": 311,
+            "cacheAfter": 311
+          },
+          {
+            "readyMs": 716.6,
+            "cacheBefore": 311,
+            "cacheAfter": 311
+          }
+        ]
+      }
+    }
+  },
+  "method": {
+    "timing": "Elapsed time from native process creation until text or the two Mermaid SVG node labels were visible in the WebKit viewport on consecutive animation frames. This does not measure screen presentation. Three fresh starts per cache state for Mermaid and Heavy, one per state for each other document.",
+    "cache": "Isolated SVG cache, empty on the cold run and reused on the warm run. The operating system file cache was not cleared.",
+    "memory": "First full pass per document and cache state, sampling physical footprint of the process and its macOS-attributed helpers including WebKit about every 200 ms. Incomplete samples excluded. Median at 7–8 seconds and 5–10 seconds after the final marker, maximum over the sampled pass.",
+    "scroll": "Steps of 79% of the viewport height with two animation frames between steps. Confirm the last marker and end position three times.",
+    "build": "0.7.0 engine at the recorded commit, before the package version bump. Developer ID signed and notarized Universal app. Installed size and timing describe this binary."
+  },
+  "version": "0.7.0"
+}

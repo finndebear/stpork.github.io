@@ -49,21 +49,21 @@ verification_url = '/mdvu/data/verification-2026-12-06.json'
 assert len(gallery_ids) == len(gallery)
 gallery_proof = gallery_data.get('catalogueVerification')
 catalogue = (ROOT/'mdvu/data/test-diagrams-current.md').read_bytes()
-verified_fixture = catalogue
-if gallery_proof:
-    assert re.fullmatch(r'\d+\.\d+\.\d+', gallery_proof['version'])
-    assert re.fullmatch(r'[0-9a-f]{40}', gallery_proof['commit'])
-    assert re.fullmatch(r'https://github\.com/stpork/mdvu/actions/runs/\d+', gallery_proof['workflow'])
-    assert gallery_proof['rendered'] == {'macOS': len(gallery), 'Windows': len(gallery)}
-    if 'verifiedIntroduction' in gallery_proof:
-        # Only the introduction changed after the recorded runs. Check both byte streams.
-        assert hashlib.sha256(catalogue).hexdigest() == gallery_proof['downloadSha256']
-        heading, _, examples = catalogue.split(b'\n\n', 2)
-        verified_fixture = b'\n\n'.join([heading, gallery_proof['verifiedIntroduction'].encode(), examples])
-    assert gallery_proof['fixtureSha256'] == hashlib.sha256(verified_fixture).hexdigest()
+study_url = gallery_proof['evidence']
+assert re.fullmatch(r'/mdvu/data/verification-\d{4}-\d{2}-\d{2}\.json', study_url)
+study = json.loads((ROOT / study_url.lstrip('/')).read_text())
+assert gallery_proof['version'] == study['version'] == '0.7.0'
+assert gallery_proof['stage'] == study['stage'] == 'candidate'
+assert re.fullmatch(r'[0-9a-f]{40}', gallery_proof['commit']) and gallery_proof['commit'] == study['commit']
+assert gallery_proof['rendered'] == {'macOS': len(gallery)}
+assert gallery_proof['fixtureSha256'] == hashlib.sha256(catalogue).hexdigest()
+examples = re.findall(r'^## (D\d{3}).*?\n\n```(\w+)\n(.*?)\n```', catalogue.decode(), re.M | re.S)
+assert examples == [(c['id'], c['language'], c['source']) for c in gallery]
+assert {'D116', 'D117', 'D118', 'D119'} <= gallery_ids
 for case in gallery:
     svg = (ROOT/case['svg'].lstrip('/')).read_bytes()
     assert hashlib.sha256(svg).hexdigest() == case['svgSha256']
+    assert re.fullmatch('[0-9a-f]{64}', case['nativeSvgSha256'])
     root = ET.fromstring(svg)
     _, _, width, height = map(float, root.attrib['viewBox'].split())
     assert abs(width - case['width']) < .02 and abs(height - case['height']) < .02, case['id']
@@ -184,8 +184,7 @@ for lang in ('en','ru'):
                          else f"На странице доступны установщики MDVu {release['version']}.")
         assert version_label in source, f'{rel}: stable release version is missing from the FAQ'
         mac_help = source.split('id="macos-first-launch"', 1)[1].split('</details>', 1)[0]
-        mac_command = 'xattr -dr com.apple.quarantine /Applications/mdvu.app'
-        assert f'<code>{mac_command}</code>' in mac_help and f'data-copy="{mac_command}"' in mac_help
+        assert 'Developer ID' in mac_help and 'Apple' in mac_help and 'com.apple.quarantine' not in source
         windows_arrow = '↓' if 'windows-x86_64.msi' in release['packages'] else '↗'
         assert source.count('macOS · DMG ↓') == 2 and source.count('Windows · MSI '+windows_arrow) == 2
         portable = 'Other versions · portable ZIPs' if lang == 'en' else 'Другие версии · переносимые ZIP-архивы'
@@ -199,22 +198,24 @@ for lang in ('en','ru'):
                 assert source.count('href="'+release['packages'][package]['url']+'" download') == 2
         assert 'id="comparison"' in source and 'class="landing-table"' in source
         comparison_rows = source.split('class="landing-table"', 1)[1].split('<tbody>', 1)[1].split('</tbody>', 1)[0]
-        latest_row = comparison_rows.split('</tr>', 1)[0]
-        mac = current['macOS']
-        values = [f"{mac['installedBytes']/1048576:.2f}", f"{mac['measurements']['light']['warm']['ramAt8sMiB']:.0f}",
-                  f"{mac['mermaidTiming']['warm']['minMs']/1000:.1f} "+('s' if lang=='en' else 'с'),
-                  f"{len(gallery)}/{len(gallery)}"]
-        assert '<th scope="row">MDVu</th>' in latest_row
+        assert study_url in page.links
         assert all(tag != 'small' for tag, _ in Page(comparison_rows).tags)
-        assert re.findall(r'<td>([^<]*)</td>', latest_row) == values
+        for row, series, decimals in zip(comparison_rows.split('</tr>')[:2], (study, current), (2, 1), strict=True):
+            mac = series['macOS']
+            count = series['catalogue']['count']
+            values = [f"{mac['installedBytes']/1048576:.2f}", f"{mac['measurements']['light']['warm']['ramAt8sMiB']:.0f}",
+                      f"{mac['mermaidTiming']['warm']['minMs']/1000:.{decimals}f} "+('s' if lang=='en' else 'с'),
+                      f"{count}/{count}"]
+            assert f'<th scope="row">MDVu {series["version"]}</th>' in row
+            assert re.findall(r'<td>([^<]*)</td>', row) == values
         assert source.split('class="landing-table"', 1)[1].split('</thead>', 1)[0].count('<strong>') == 5
         assert source.index('id="comparison"') < source.index('id="why"')
         assert all(p.get('displayName', p['name']) in source for p in comparison['products'])
         assert ('/mdvu/' + ('ru/' if lang=='ru' else '') + 'performance/') not in page.links
         assert 'Cold &amp; warm starts' not in source and 'comparison-details' not in source
         assert 'N/A' in source
-        assert ('>Render · Page</span>' if lang == 'en' else '>Рендер · Страница</span>') in source
-        assert ('Formats ↗</a>' if lang == 'en' else 'Форматы ↗</a>') in source
+        assert ('>Warm Mermaid</span>' if lang == 'en' else '>Mermaid · тёплый</span>') in source
+        assert ('Diagrams ↗</a>' if lang == 'en' else 'Диаграммы ↗</a>') in source
         assert source.index('class="hero-visual"') < source.index('id="comparison"')
     elif section=='performance/':
         assert all(p.get('displayName', p['name']) in source for p in comparison['products'])
@@ -222,6 +223,8 @@ for lang in ('en','ru'):
         assert (f"Производительность MDVu {current['version']}" if lang=='ru'
                 else f"MDVu {current['version']} benchmarks") in source
         assert f"/commit/{current['commit']}" in source
+        assert study_url in page.links and f"MDVu {study['version']}" in source
+        assert f"/commit/{study['commit']}" in source
         assert current['releaseManifest'] in page.links and verification_url in page.links
     else:
         cards=[a for tag,a in page.tags if tag=='article' and 'diagram-card' in a.get('class','')]
@@ -238,8 +241,8 @@ for lang in ('en','ru'):
         assert {a['href'] for tag, a in page.tags if tag == 'a' and 'data-preview' in a} == diagram_urls
         assert {a['src'] for tag, a in page.tags if tag == 'img' and '/diagrams/' in a.get('src', '')} == diagram_urls
         assert 'class="image-dialog"' in source
-        assert (gallery_proof['workflow'] if gallery_proof else verification_url) in page.links
-        assert f"MDVu {gallery_proof['version'] if gallery_proof else current['version']}" in source
+        assert study_url in page.links and gallery_proof['version'] in source
+        assert {'#D116', '#D117', '#D118', '#D119'} <= set(page.links)
     assert not re.search(r'MDVu[^<\n]{0,20}\bpreview\b|\bpreview (?:verification|packages|results)\b|предварительн\w* сборк', source, re.I)
     assert '/mdvu/data/measurements.json' not in page.links
     assert all(removed not in source for removed in ['class="release"', 'class="enlarge"', 'proof-strip', 'size-section', 'measurement-cards', '37 × 2', 'warm scroll', 'тёплый скролл', 'Замеры', 'Less app.', 'Меньше лишнего.'])
@@ -393,11 +396,26 @@ for suffix, package in current['packages'].items():
 stable = json.loads((ROOT/'mdvu/data/release.json').read_text())
 if stable['version'] == current['version']:
     assert {k: v['bytes'] for k, v in current['packages'].items()} == {k: v['bytes'] for k, v in stable['packages'].items()}
-assert all(gallery_data[key] == current['macOS'][key] for key in ('binarySha256', 'coreSha256'))
-assert current['catalogue']['count'] == len(gallery)
-assert hashlib.sha256(verified_fixture).hexdigest() == current['catalogue']['fixtureSha256']
-assert current['catalogue']['macOSVisible'] and current['windows']['catalogueCount'] == len(gallery)
-assert current['catalogue']['macOSVisibleCases'] == current['windows']['visibleCases'] == sorted(gallery_ids)
+assert all(gallery_data[key] == study['macOS'][key] for key in ('binarySha256', 'coreSha256'))
+assert study['catalogue']['count'] == len(gallery)
+assert gallery_proof['fixtureSha256'] == study['catalogue']['fixtureSha256']
+assert study['catalogue']['macOSVisible'] and study['catalogue']['macOSVisibleCases'] == sorted(gallery_ids)
+assert current['catalogue']['macOSVisible'] and current['windows']['catalogueCount'] == current['catalogue']['count']
+assert current['catalogue']['macOSVisibleCases'] == current['windows']['visibleCases']
+assert set(current['windows']['visibleCases']) == gallery_ids - {'D116', 'D117', 'D118', 'D119'}
+for chart, metric in [('diagram','mermaidTiming'), ('heavy','heavyTiming')]:
+    for phase in ('cold','warm'):
+        result = study['macOS'][metric][phase]
+        observed = sorted(sample['readyMs'] for sample in result['samples'])
+        assert (result['minMs'], result['medianMs'], result['maxMs']) == tuple(observed)
+        assert all((sample['cacheBefore'] == 0) == (phase == 'cold') for sample in result['samples'])
+        assert study['macOS']['measurements'][chart][phase]['readyMs'] == result['samples'][0]['readyMs']
+for key, phases in current['macOS']['measurements'].items():
+    for phase, original in phases.items():
+        row = study['macOS']['measurements'][key][phase]
+        assert row['sourceSha256'] == original['sourceSha256'] and row['document'] == original['document']
+        assert row['readyMs'] > 0 and row['verifiedEof'] and row['steps'] > 0
+        assert all(0 < row[k] <= row['peakMiB'] for k in ('ramAt8sMiB', 'ramAfterEofMiB'))
 assert current['windows']['zipBytes'] == current['packages']['windows-x86_64.zip']['bytes']
 assert current['windows']['msiBytes'] == current['packages']['windows-x86_64.msi']['bytes']
 assert re.fullmatch('[0-9a-f]{64}', current['windows']['binarySha256'])
