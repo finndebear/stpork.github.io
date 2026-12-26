@@ -48,17 +48,19 @@ function announce(message) {
 }
 document.querySelectorAll('[data-copy], [data-copy-source]').forEach(button => {
   button.addEventListener('click', async () => {
-    const code = document.getElementById(button.dataset.copySource) || button.parentElement.querySelector('code');
+    const id = button.dataset.copySource;
+    const code = id ? document.getElementById(id) : button.parentElement.querySelector('code');
+    const text = button.dataset.copy ?? code?.textContent;
+    const unavailable = ru ? 'Не удалось скопировать' : 'Copy unavailable';
+    if (!text) return announce(unavailable);
     try {
-      await navigator.clipboard.writeText(button.dataset.copy ?? code.textContent);
+      await navigator.clipboard.writeText(text);
       announce(ru ? 'Скопировано' : 'Copied');
     } catch {
-      const range = document.createRange();
-      range.selectNodeContents(code);
-      const selection = window.getSelection();
-      selection.removeAllRanges();
-      selection.addRange(range);
-      announce(ru ? 'Текст выделен. Нажмите ⌘C / Ctrl+C.' : 'Text selected. Press ⌘C / Ctrl+C.');
+      const selection = window.getSelection?.();
+      if (!selection || code?.textContent !== text) return announce(unavailable);
+      selection.selectAllChildren(code);
+      announce(ru ? 'Текст выделен. ⌘C / Ctrl+C.' : 'Text selected. ⌘C / Ctrl+C.');
     }
   });
 });
@@ -78,12 +80,12 @@ if (dialog && typeof dialog.showModal === 'function') {
   document.querySelectorAll('[data-preview],[data-preview-content]').forEach(link => link.addEventListener('click', event => {
     if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    const isContent = !!link.dataset.previewContent;
-    const source = isContent ? document.getElementById(link.dataset.previewContent) : link.querySelector('img');
+    const isContent = link.dataset.previewContent;
+    const source = isContent ? document.getElementById(isContent) : link.querySelector('img');
     const rect = source.getBoundingClientRect();
     const width = Number(source.getAttribute('width')) || rect.width || 1;
     const height = Number(source.getAttribute('height')) || rect.height || 1;
-    image.hidden = isContent;
+    image.hidden = !!isContent;
     content.hidden = !isContent;
     dialog.dataset.kind = isContent ? 'content' : 'image';
     if (isContent) {

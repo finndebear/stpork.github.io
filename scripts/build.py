@@ -264,11 +264,17 @@ def diagram_preview(case, lang):
 
 def gallery_rows(cases):
     """Keep wide diagrams readable and group compact cards by preview height."""
-    def preview_height(case):
+    # Match the CSS breakpoints, page cap, two-column gutter, preview share
+    # and source toolbar. Source includes both Markdown fences.
+    def heights(case):
         width, height = case['width'], case['height']
-        image_height = min(290, height, 340 * height / width)
-        source_height = 30 + min(300, (case['source'].count('\n') + 3) * 18)
-        return max(108, image_height, source_height)
+        source = 38 + min(300, 20 + (case['source'].count('\n') + 3) * 18.15)
+        result = []
+        for viewport in (1060, 1160, 1280, 1366, 1440, 1536, 1920):
+            card = (min(1480, viewport - 48) - 10) / 2 - 2
+            image = min(290, (.56 * card - 24) * height / width)
+            result.append(max(108, image + 20, source))
+        return result
 
     rows, compact = [], []
     for index, case in enumerate(cases):
@@ -277,9 +283,33 @@ def gallery_rows(cases):
             rows.append((index, True, [case]))
         else:
             compact.append((index, case))
-    compact.sort(key=lambda item: preview_height(item[1]))
-    for offset in range(0, len(compact), 2):
-        pair = sorted(compact[offset:offset + 2], key=lambda item: item[0])
+    if len(compact) % 2:
+        raise ValueError('Unpaired compact diagram. Review wide-card thresholds for the new catalogue.')
+    sizes = {i: heights(case) for i, case in compact}
+    compact.sort(key=lambda item: sum(sizes[item[0]]))
+    pairs = [compact[i:i + 2] for i in range(0, len(compact), 2)]
+
+    def cost(pair):
+        left, right = pair
+        return sum((a - b) ** 2 for a, b in zip(sizes[left[0]], sizes[right[0]]))
+
+    # Swap partners only if it reduces squared height differences. The strict
+    # decrease makes the result deterministic, including ties in the source.
+    changed = True
+    while changed:
+        changed = False
+        for i in range(len(pairs)):
+            for j in range(i):
+                a, b = pairs[i]
+                c, d = pairs[j]
+                current = cost(pairs[i]) + cost(pairs[j])
+                for first, second in (([a, c], [b, d]), ([a, d], [c, b])):
+                    if cost(first) + cost(second) < current - .01:
+                        pairs[i], pairs[j] = first, second
+                        changed = True
+                        break
+    for pair in pairs:
+        pair.sort(key=lambda item: item[0])
         rows.append((pair[0][0], False, [case for _, case in pair]))
     return sorted(rows, key=lambda row: row[0])
 

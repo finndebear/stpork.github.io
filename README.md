@@ -18,6 +18,16 @@ python3 -m http.server 8765 --bind 127.0.0.1
 
 Edit content in `scripts/build.py`, styles in `mdvu/assets/site.css` and interactions in `mdvu/assets/site.js`. Commit all six generated pages and the 404 page after rebuilding. CI checks deterministic output for every generated route before resolving current release assets and rebuilding for deployment.
 
+## Browser checks
+
+With the server running, use Node.js and Playwright to check layout at the column breakpoints, copy and selection fallback, keyboard focus, previews and SVG label bounds. The results include viewport measurements for every example and the browser version. Set `BRAVE_PATH` to the Brave executable for a local run. The default is Playwright Chromium.
+
+```sh
+npm install --prefix .qa --ignore-scripts --no-save playwright@1.66.0
+.qa/node_modules/.bin/playwright install chromium
+NODE_PATH="$PWD/.qa/node_modules" node scripts/check-gallery.cjs http://127.0.0.1:8765 .qa/gallery.json
+```
+
 ## Pages and search
 
 The landing page has the app screenshot, Comparison table, overview, Features, installation and FAQ. The menu contains only **Overview, Features, Diagrams**. Features opens with ArchiMate under Architecture, followed by Classes, Flowcharts, Sequence, Math and Callouts tabs, followed by a More… link to the diagram gallery, then the six supported diagram families and Markdown dialects. Diagram examples reuse static SVGs from the verified catalogue; no rendering engine is loaded by the website.

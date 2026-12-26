@@ -44,8 +44,8 @@
 .diagram-example{display:grid;min-width:0}
 .diagram-card .diagram-example figure{position:static;display:grid;align-items:center;margin:0;padding:10px 12px;min-width:0;min-height:108px;background:#fff}
 .diagram-card .preview-zoom{top:12px;right:13px;width:32px;height:32px}
-.diagram-example img{width:auto;height:auto;max-width:100%;max-height:290px;object-fit:contain}
-.diagram-wide img{width:100%;max-height:430px}
+.diagram-example img{width:100%;height:auto;max-width:100%;max-height:290px;object-fit:contain}
+.diagram-wide img{max-height:430px}
 .diagram-source{min-width:0;background:#15243b;color:#c2d4ec}
 .diagram-source-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 12px;border-bottom:1px solid #ffffff25;font-size:12px;font-weight:600}
 .diagram-copy{display:none;align-items:center;padding:3px 8px;border:1px solid #ffffff45;border-radius:5px;background:transparent;color:#e3efff;font-size:12px}

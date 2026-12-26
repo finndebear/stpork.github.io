@@ -26,6 +26,20 @@ jobs:
           node --check mdvu/assets/theme.js
           node scripts/check-theme.cjs
           git diff --exit-code -- index.html ru/index.html mdvu/index.html mdvu/ru/index.html mdvu/performance/index.html mdvu/diagrams/index.html mdvu/ru/performance/index.html mdvu/ru/diagrams/index.html 404.html stplayer/index.html stplayer-releases/index.html
+      - name: Check responsive layout, copy controls and SVG label bounds
+        run: |
+          npm install --prefix .qa --ignore-scripts --no-save playwright@1.66.0
+          .qa/node_modules/.bin/playwright install chromium
+          python3 -m http.server 8765 --bind 127.0.0.1 >.qa/http.log 2>&1 &
+          trap 'kill "$!"' EXIT
+          NODE_PATH="$PWD/.qa/node_modules" node scripts/check-gallery.cjs http://127.0.0.1:8765 .qa/gallery.json
+      - name: Upload gallery measurements
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: gallery-measurements
+          path: .qa/gallery.json
+          retention-days: 7
       - name: Resolve currently published download assets
         env:
           GH_TOKEN: ${{ github.token }}
@@ -39,7 +53,7 @@ jobs:
           cp index.html 404.html robots.txt sitemap.xml _site/
           cp -R ru mdvu stplayer stplayer-releases _site/
           touch _site/.nojekyll
-      - uses: actions/upload-pages-artifact@v5.0.0
+      - uses: actions/upload-pages-artifact@v5.0.1
         with:
           path: _site
   deploy:
