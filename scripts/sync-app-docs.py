@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sync the current diagram fixture and optionally rebuild historical protocol links."""
+"""Sync the current diagram fixture or rebuild historical protocol links."""
 import argparse
 from pathlib import Path
 import re
@@ -45,7 +45,7 @@ def sync_historical_protocol(source):
                 else:
                     url = copy(target)
                 return match[1]+url+('#'+ref.fragment if ref.fragment else '')+match[3]
-            (output/name).write_text(LINK.sub(rewrite, file.read_text()))
+            (output/name).write_text(LINK.sub(rewrite, file.read_text(encoding='utf-8')), encoding='utf-8')
         else:
             (output/name).write_bytes(file.read_bytes())
         return name
@@ -59,11 +59,12 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('source', type=Path, help='MDVu application checkout')
     parser.add_argument('--historical-protocol', action='store_true',
-                        help='Also import the archived benchmark protocol from a checkout with the original evidence')
+                        help='Only import the archived benchmark protocol from a checkout with the original evidence')
     args = parser.parse_args()
     source = args.source.resolve(strict=True)
     if args.historical_protocol:
         sync_historical_protocol(source)
-    fixture = source/'tests/fixtures/test-diagrams.md'
-    (ROOT/'mdvu/data/test-diagrams-current.md').write_bytes(fixture.read_bytes())
-    print(f'Synced the current diagram fixture from {source}')
+    else:
+        fixture = source/'tests/fixtures/test-diagrams.md'
+        (ROOT/'mdvu/data/test-diagrams-current.md').write_bytes(fixture.read_bytes())
+        print(f'Synced the current diagram fixture from {source}')

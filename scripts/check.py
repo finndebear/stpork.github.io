@@ -48,12 +48,19 @@ current = json.loads((ROOT/'mdvu/data/verification-2026-12-06.json').read_text()
 verification_url = '/mdvu/data/verification-2026-12-06.json'
 assert len(gallery_ids) == len(gallery)
 gallery_proof = gallery_data.get('catalogueVerification')
+catalogue = (ROOT/'mdvu/data/test-diagrams-current.md').read_bytes()
+verified_fixture = catalogue
 if gallery_proof:
     assert re.fullmatch(r'\d+\.\d+\.\d+', gallery_proof['version'])
     assert re.fullmatch(r'[0-9a-f]{40}', gallery_proof['commit'])
     assert re.fullmatch(r'https://github\.com/stpork/mdvu/actions/runs/\d+', gallery_proof['workflow'])
     assert gallery_proof['rendered'] == {'macOS': len(gallery), 'Windows': len(gallery)}
-    assert gallery_proof['fixtureSha256'] == hashlib.sha256((ROOT/'mdvu/data/test-diagrams-current.md').read_bytes()).hexdigest()
+    if 'verifiedIntroduction' in gallery_proof:
+        # Only the introduction changed after the recorded runs. Check both byte streams.
+        assert hashlib.sha256(catalogue).hexdigest() == gallery_proof['downloadSha256']
+        heading, _, examples = catalogue.split(b'\n\n', 2)
+        verified_fixture = b'\n\n'.join([heading, gallery_proof['verifiedIntroduction'].encode(), examples])
+    assert gallery_proof['fixtureSha256'] == hashlib.sha256(verified_fixture).hexdigest()
 for case in gallery:
     svg = (ROOT/case['svg'].lstrip('/')).read_bytes()
     assert hashlib.sha256(svg).hexdigest() == case['svgSha256']
@@ -124,12 +131,14 @@ for lang in ('en','ru'):
     app = data['@graph'][0]
     release_metadata = json.loads((ROOT/'mdvu/data/release.json').read_text())
     assert app['softwareVersion'] == release_metadata['version']
-    assert app['releaseNotes'] == 'https://github.com/stpork/mdvu/releases/latest'
-    if tuple(map(int, release_metadata['version'].split('.'))) >= (0, 5, 1):
-        assert all(p['url'].startswith('https://github.com/stpork/mdvu/releases/latest/download/mdvu-')
-                   for p in release_metadata['packages'].values())
-        versioned_links = {link for link in page.links if '/releases/download/v' in link}
-        assert versioned_links <= {current['releaseManifest']}, 'Download URLs must follow the latest release'
+    repo = 'https://github.com/stpork/mdvu'
+    version = release_metadata['version']
+    assert app['releaseNotes'] == release_metadata['url'] == f'{repo}/releases/tag/v{version}'
+    for suffix, package in release_metadata['packages'].items():
+        assert package['url'] == f'{repo}/releases/download/v{version}/mdvu-{version}-{suffix}'
+        if tuple(map(int, version.split('.'))) >= (0, 5, 1):
+            assert re.fullmatch('[0-9a-f]{64}', package['sha256'])
+    assert '/releases/latest/download/' not in source
     assert app['isAccessibleForFree'] and app['sameAs'] == 'https://github.com/stpork/mdvu'
     assert set(app['downloadUrl']) == {release_metadata['packages'][p]['url'] for p in ['macos.dmg', 'windows-x86_64.msi'] if p in release_metadata['packages']}
     assert len(app['featureList']) >= 3 and 'keywords' not in page.meta
@@ -171,15 +180,19 @@ for lang in ('en','ru'):
     release = json.loads((ROOT/'mdvu/data/release.json').read_text())
     comparison = json.loads((ROOT/'mdvu/data/comparison.json').read_text())
     if not section:
-        version_label = (f"The latest stable release is {release['version']}." if lang == 'en'
-                         else f"Последний стабильный релиз — {release['version']}.")
+        version_label = (f"The installers on this page are for MDVu {release['version']}." if lang == 'en'
+                         else f"На странице доступны установщики MDVu {release['version']}.")
         assert version_label in source, f'{rel}: stable release version is missing from the FAQ'
         mac_help = source.split('id="macos-first-launch"', 1)[1].split('</details>', 1)[0]
         mac_command = 'xattr -dr com.apple.quarantine /Applications/mdvu.app'
         assert f'<code>{mac_command}</code>' in mac_help and f'data-copy="{mac_command}"' in mac_help
         windows_arrow = '↓' if 'windows-x86_64.msi' in release['packages'] else '↗'
         assert source.count('macOS · DMG ↓') == 2 and source.count('Windows · MSI '+windows_arrow) == 2
-        assert 'Other versions · portable ZIPs' in source
+        portable = 'Other versions · portable ZIPs' if lang == 'en' else 'Другие версии · переносимые ZIP-архивы'
+        assert source.count(portable) == 2
+        for platform in ['mac', 'win']:
+            panel = source.split(f'id="screenshot-{platform}"', 1)[1].split('>', 1)[0]
+            assert 'hidden' not in panel
         assert release['packages']['macos.dmg']['url'] in page.links
         if 'windows-x86_64.msi' in release['packages']:
             for package in ['macos.dmg', 'windows-x86_64.msi']:
@@ -382,7 +395,7 @@ if stable['version'] == current['version']:
     assert {k: v['bytes'] for k, v in current['packages'].items()} == {k: v['bytes'] for k, v in stable['packages'].items()}
 assert all(gallery_data[key] == current['macOS'][key] for key in ('binarySha256', 'coreSha256'))
 assert current['catalogue']['count'] == len(gallery)
-assert hashlib.sha256((ROOT/'mdvu/data/test-diagrams-current.md').read_bytes()).hexdigest() == current['catalogue']['fixtureSha256']
+assert hashlib.sha256(verified_fixture).hexdigest() == current['catalogue']['fixtureSha256']
 assert current['catalogue']['macOSVisible'] and current['windows']['catalogueCount'] == len(gallery)
 assert current['catalogue']['macOSVisibleCases'] == current['windows']['visibleCases'] == sorted(gallery_ids)
 assert current['windows']['zipBytes'] == current['packages']['windows-x86_64.zip']['bytes']

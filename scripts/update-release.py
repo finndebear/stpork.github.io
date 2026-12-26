@@ -34,13 +34,14 @@ def snapshot(data):
                     or not re.fullmatch(r'sha256:[0-9a-f]{64}', item.get('digest') or '')
                     or alias.get('digest') != item['digest']):
                 raise ValueError('Missing or mismatched stable release copy: ' + alias_name)
-            url = f'{REPO}/releases/latest/download/{alias_name}'
         packages[suffix] = {'url': url, 'bytes': item['size']}
+        if stable_names:
+            packages[suffix]['sha256'] = item['digest'].removeprefix('sha256:')
     if 'macos.dmg' not in packages:
         raise ValueError('Release has no macOS installer')
     if tuple(map(int, version.split('.'))) >= (0, 5, 0) and len(packages) != 6:
         raise ValueError('Release 0.5.0+ must contain all six packages')
-    return {'version': version, 'url': f'{REPO}/releases/latest' if stable_names else f'{REPO}/releases/tag/{tag}', 'packages': packages}
+    return {'version': version, 'url': f'{REPO}/releases/tag/{tag}', 'packages': packages}
 
 
 if __name__ == '__main__':
