@@ -35,6 +35,14 @@ WINDOWS = RELEASE_DATA['packages'].get('windows-x86_64.msi', {}).get('url')
 PREVIEW_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5M3 3l6 6m12-6-6 6M3 21l6-6m12 6-6-6"/></svg>'
 
 
+def russian_examples(n):
+    if 11 <= n % 100 <= 14:
+        return 'примеров'
+    if n % 10 == 1:
+        return 'пример'
+    return 'примера' if n % 10 in (2, 3, 4) else 'примеров'
+
+
 def display_name(name):
     return APP_LABELS.get(name, name)
 
@@ -405,7 +413,7 @@ def hero_screenshots(lang):
         asset = f'/mdvu/assets/mdvu-{platform}'
         urls = {suffix: asset+suffix+'?v='+hashlib.sha256((ROOT/(asset+suffix).lstrip('/')).read_bytes()).hexdigest()[:12]
                 for suffix in ('.jpg', '.webp', '-720.webp')}
-        panels.append(f'<div id="screenshot-{platform}" role="tabpanel" aria-labelledby="tab-{platform}"><a class="screenshot-link" href="{urls[".jpg"]}" data-preview aria-haspopup="dialog" aria-label="{enlarge}"><picture><source type="image/webp" srcset="{urls["-720.webp"]} 720w, {urls[".webp"]} 1440w" sizes="(max-width: 760px) 92vw, 55vw"><img class="app-screenshot" src="{urls[".jpg"]}" width="1440" height="1760" loading="{"eager" if selected else "lazy"}" fetchpriority="{"high" if selected else "auto"}" alt="{alt}"></picture>{preview_badge()}</a></div>')
+        panels.append(f'<div id="screenshot-{platform}" role="tabpanel" aria-labelledby="tab-{platform}"><a class="screenshot-link" href="{urls[".jpg"]}" data-preview aria-haspopup="dialog" aria-label="{enlarge}"><picture><source type="image/webp" srcset="{urls["-720.webp"]} 720w, {urls[".webp"]} 1440w" sizes="(max-width: 760px) min(92vw, 520px), min(46vw, 436px)"><img class="app-screenshot" src="{urls[".jpg"]}" width="1440" height="1760" loading="{"eager" if selected else "lazy"}" fetchpriority="{"high" if selected else "auto"}" alt="{alt}"></picture>{preview_badge()}</a></div>')
     label = 'Платформа' if lang == 'ru' else 'Platform'
     return f'<figure class="hero-visual"><div class="platform-tabs" role="tablist" aria-label="{label}">{"".join(tabs)}</div>{"".join(panels)}</figure>'
 
@@ -424,13 +432,22 @@ def page(lang, section=None):
     if section:
         title = t('Markdown Viewer Performance Comparison', 'Быстродействие просмотрщиков Markdown') if section == 'performance' else t('Markdown Diagrams: Mermaid, PlantUML, C4 & More', 'Диаграммы Markdown: Mermaid, PlantUML, C4 и другие')
         title += ' — MDVu'
-        description = (t('Compare Markdown viewers on the same files: application size, memory, cold and warm opening times, with current MDVu measurements and the historical comparison.', 'Сравнение просмотрщиков Markdown на одинаковых файлах: размер, память, холодный и тёплый запуск, текущие замеры MDVu и историческое сравнение.') if section == 'performance' else t(f'{len(GALLERY["cases"])} Markdown diagram examples with source and rendered SVG from Mermaid, PlantUML, ZenUML, Graphviz DOT, C4 and ArchiMate. Browse the MDVu gallery.', f'{len(GALLERY["cases"])} примеров диаграмм Markdown с исходным кодом и SVG. Галерея охватывает Mermaid, PlantUML, ZenUML, Graphviz DOT, C4 и ArchiMate.'))
+        description = (t('Compare Markdown viewers on the same files: application size, memory, cold and warm opening times, with current MDVu measurements and the historical comparison.', 'Сравнение просмотрщиков Markdown на одинаковых файлах: размер, память, холодный и тёплый запуск, текущие замеры MDVu и историческое сравнение.') if section == 'performance' else t(f'{len(GALLERY["cases"])} Markdown diagram examples with source and rendered SVG from Mermaid, PlantUML, ZenUML, Graphviz DOT, C4 and ArchiMate. Browse the MDVu gallery.', f'{len(GALLERY["cases"])} {russian_examples(len(GALLERY["cases"]))} диаграмм Markdown с исходным кодом и SVG. Галерея охватывает Mermaid, PlantUML, ZenUML, Graphviz DOT, C4 и ArchiMate.'))
     def download_buttons():
         windows_download = ' download' if WINDOWS else ''
         windows_arrow = '↓' if WINDOWS else '↗'
         return f'<div class="hero-buttons"><a class="button" data-download-platform="mac" href="{DOWNLOAD}" download>macOS · DMG ↓</a><a class="button button-outline" data-download-platform="win" href="{WINDOWS or REPO + "/releases"}"{windows_download}>Windows · MSI {windows_arrow}</a></div><div class="download-links"><a href="{REPO}/releases">{t("Other versions · portable ZIPs", "Другие версии · переносимые ZIP-архивы")} ↗</a></div>'
+    if tuple(map(int, VERSION.split('.'))) >= (0, 7, 0):
+        signing = t(f'MDVu {VERSION} is signed with Developer ID. Apple notarized the app and disk image.',
+                    f'MDVu {VERSION} подписан сертификатом Developer ID. Приложение и образ диска прошли нотарификацию Apple.')
+        first_launch = t('Open the DMG and drag MDVu to Applications.', 'Откройте DMG и перетащите MDVu в «Программы».')
+    else:
+        signing = t(f'MDVu {VERSION} uses an ad hoc signature and predates Apple notarization. macOS may warn on first launch.',
+                    f'У MDVu {VERSION} локальная подпись без нотарификации Apple. При первом запуске macOS может показать предупреждение.')
+        first_launch = t('If macOS cannot verify the developer, check the download source and checksum before using System Settings → Privacy &amp; Security → Open Anyway.',
+                         'Если macOS не может проверить разработчика, проверьте источник и контрольную сумму файла. Затем выберите «Системные настройки → Конфиденциальность и безопасность → Всё равно открыть».')
     mac_help = f"""<details id="macos-first-launch" class="macos-first-launch"><summary>{t('How do I verify the Mac download?', 'Как проверить загрузку для Mac?')}</summary>
-<p>{t('Starting with 0.7.0, the app is signed with Developer ID and notarized by Apple. Compare the SHA-256 of your DMG or ZIP with the matching checksum on', 'Начиная с 0.7.0 приложение подписано сертификатом Developer ID и прошло нотарификацию Apple. Сверьте SHA-256 образа DMG или архива ZIP с контрольной суммой в')} <a href="{REPO}/releases">GitHub Releases ↗</a>.</p></details>"""
+<p>{signing} {t('Compare the SHA-256 of your DMG or ZIP with the matching checksum on', 'Сверьте SHA-256 образа DMG или архива ZIP с контрольной суммой в')} <a href="{REPO}/releases/tag/v{VERSION}">GitHub Releases ↗</a>. {first_launch}</p></details>"""
     faqs = [
         (t('Which version is available?', 'Какая версия доступна?'), t(f'The installers on this page are for MDVu {VERSION}. '+('Install it with the macOS DMG or Windows MSI, or choose portable ZIPs on GitHub Releases.' if WINDOWS else 'Download the macOS DMG or a portable ZIP on GitHub Releases. Windows packages are not available in this release.'), f'На странице доступны установщики MDVu {VERSION}. '+('Установите его из DMG для macOS или MSI для Windows. Переносимые ZIP-архивы доступны на GitHub Releases.' if WINDOWS else 'Скачайте DMG для macOS или переносимый ZIP-архив на GitHub Releases. В этом релизе пакетов для Windows нет.'))),
         (t('Does MDVu cache diagrams?', 'Как работает кеш диаграмм?'), t('MDVu stores rendered SVGs locally. When you reopen a file, unchanged diagrams can be read from the cache.', 'MDVu сохраняет SVG на диске. При повторном открытии файла неизменившиеся диаграммы загружаются из кеша.')),
@@ -440,7 +457,7 @@ def page(lang, section=None):
         (t('Which systems are supported?', 'Какие системы поддерживаются?'), t('macOS 13+ on Apple Silicon and Intel; Windows 10/11 x64 with the Microsoft WebView2 runtime. Use DMG for Mac or MSI for Windows. Portable ZIPs cover Mac ARM, Universal, Intel and Windows x64. Windows distribution starts with 0.5.0.', 'macOS 13+ на Apple Silicon и Intel; Windows 10/11 x64 с Microsoft WebView2. Для Mac выбирайте DMG, для Windows — MSI. Portable ZIP: Mac ARM, Universal, Intel и Windows x64. Пакеты Windows выпускаются начиная с 0.5.0.')),
         (t('Does it really work offline?', 'Он действительно работает офлайн?'), t('Markdown, math and the bundled diagram engines render locally without a server, account or Java installation. Remote images or other external resources referenced by a document can still use the network. MDVu itself has no telemetry.', 'Markdown, формулы и встроенные движки диаграмм работают локально, без сервера, аккаунта и установки Java. Внешние изображения и другие удалённые ресурсы самого документа могут обращаться к сети. В MDVu нет телеметрии.')),
         (t('Can I open my Obsidian vault?', 'Можно открыть хранилище Obsidian?'), t('Yes. Open a folder or a Markdown file inside your vault. MDVu recognizes .obsidian and .git roots and supports callouts, wikilinks and media embeds. It does not run Obsidian plugins or replicate every vault feature.', 'Да. Откройте папку или Markdown-файл внутри хранилища. MDVu распознаёт корни .obsidian и .git, поддерживает выноски, вики-ссылки и медиа-вставки. Плагины Obsidian не запускаются; полного повторения всех его возможностей нет.')),
-        (t('Is the Mac app signed?', 'Есть ли подпись у приложения для Mac?'), t('Yes, starting with MDVu 0.7.0. Both the Universal app and its disk image are notarized by Apple.', 'Да, с версии 0.7.0. Приложение Universal и образ диска проходят нотарификацию Apple.')),
+        (t('Is the Mac app signed?', 'Есть ли подпись у приложения для Mac?'), signing),
         (t('Is it free for commercial use?', 'Можно использовать бесплатно в работе?'), t('Yes. MDVu is released under the MIT license, with no subscription or paid feature tier. Bundled third-party components retain their own licenses, listed in the repository.', 'Да. MDVu распространяется под лицензией MIT, без подписки и платных уровней функций. Встроенные сторонние компоненты сохраняют собственные лицензии, перечисленные в репозитории.')),
     ]
     structured = {'@context':'https://schema.org','@graph':[
@@ -547,14 +564,14 @@ Euler’s identity: <span class="code-blue">$e^&#123;i\\pi&#125; + 1 = 0$</span>
             count = len(GALLERY['cases'])
             proof = GALLERY['catalogueVerification']
             verification_url = escape(proof['evidence'])
-            examples = t(f'{count} examples rendered in MDVu on macOS with WebKit.', f'{count} примера из сборки MDVu для macOS. Проверено в WebKit.')
+            examples = t(f'{count} examples tested on macOS and Windows.', f'{count} {russian_examples(count)} для macOS и Windows.')
             download = t('Download Markdown', 'Скачать Markdown')
             verified = t('Test results', 'Результаты проверки')
             nested = t('Embedded diagrams', 'Вложенные диаграммы')
             new_in = t('Added in MDVu 0.7.0', 'В MDVu с версии 0.7.0')
             content = (f'<section class="section gallery-page"><div class="page-heading">'
                        f'<h1 class="page-title">{heading}</h1>'
-                       f'<p>{examples} <a href="{verification_url}">{verified}</a></p>'
+                       f'<p>{examples} <a href="{verification_url}">{verified}</a> <a href="{proof["workflow"]}">CI ↗</a></p>'
                        f'<a class="catalogue-download" href="/mdvu/data/test-diagrams-current.md" download>{download} ↓</a></div>'
                        f'<div class="catalogue-update"><strong>Mermaid 13</strong>'
                        f'<a href="#D116">JSON</a><a href="#D117">YAML</a>'

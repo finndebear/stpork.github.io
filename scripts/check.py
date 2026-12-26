@@ -54,8 +54,14 @@ assert re.fullmatch(r'/mdvu/data/verification-\d{4}-\d{2}-\d{2}\.json', study_ur
 study = json.loads((ROOT / study_url.lstrip('/')).read_text())
 assert gallery_proof['version'] == study['version'] == '0.7.0'
 assert gallery_proof['stage'] == study['stage'] == 'candidate'
-assert re.fullmatch(r'[0-9a-f]{40}', gallery_proof['commit']) and gallery_proof['commit'] == study['commit']
-assert gallery_proof['rendered'] == {'macOS': len(gallery)}
+assert re.fullmatch(r'[0-9a-f]{40}', gallery_proof['commit']) and gallery_proof['commit'] == study['catalogue']['ciCommit']
+assert gallery_proof['rendered'] == {'macOS': len(gallery), 'Windows': len(gallery)}
+assert gallery_proof['workflow'] == study['catalogue']['workflow']
+assert re.fullmatch(r'https://github\.com/stpork/mdvu/actions/runs/\d+', gallery_proof['workflow'])
+assert sorted(gallery_ids) == study['catalogue']['windowsVisibleCases']
+for platform in ('macOS', 'Windows'):
+    for audit in ('catalogue','visible-before-zoom'):
+        assert re.fullmatch('[a-f0-9]{64}', study['catalogue']['ciReportSha256'][platform][audit])
 assert gallery_proof['fixtureSha256'] == hashlib.sha256(catalogue).hexdigest()
 examples = re.findall(r'^## (D\d{3}).*?\n\n```(\w+)\n(.*?)\n```', catalogue.decode(), re.M | re.S)
 assert examples == [(c['id'], c['language'], c['source']) for c in gallery]
@@ -184,7 +190,10 @@ for lang in ('en','ru'):
                          else f"На странице доступны установщики MDVu {release['version']}.")
         assert version_label in source, f'{rel}: stable release version is missing from the FAQ'
         mac_help = source.split('id="macos-first-launch"', 1)[1].split('</details>', 1)[0]
-        assert 'Developer ID' in mac_help and 'Apple' in mac_help and 'com.apple.quarantine' not in source
+        signed = tuple(map(int, release['version'].split('.'))) >= (0, 7, 0)
+        assert ('Developer ID' in mac_help) == signed and 'Apple' in mac_help
+        assert ('Open Anyway' in mac_help if lang == 'en' else 'Всё равно открыть' in mac_help) != signed
+        assert f"MDVu {release['version']}" in mac_help and 'com.apple.quarantine' not in source
         windows_arrow = '↓' if 'windows-x86_64.msi' in release['packages'] else '↗'
         assert source.count('macOS · DMG ↓') == 2 and source.count('Windows · MSI '+windows_arrow) == 2
         portable = 'Other versions · portable ZIPs' if lang == 'en' else 'Другие версии · переносимые ZIP-архивы'
@@ -242,6 +251,9 @@ for lang in ('en','ru'):
         assert {a['src'] for tag, a in page.tags if tag == 'img' and '/diagrams/' in a.get('src', '')} == diagram_urls
         assert 'class="image-dialog"' in source
         assert study_url in page.links and gallery_proof['version'] in source
+        assert gallery_proof['workflow'] in page.links
+        if lang == 'ru' and len(gallery) == 84:
+            assert page.meta['description'].startswith('84 примера ') and '84 примеров' not in source
         assert {'#D116', '#D117', '#D118', '#D119'} <= set(page.links)
     assert not re.search(r'MDVu[^<\n]{0,20}\bpreview\b|\bpreview (?:verification|packages|results)\b|предварительн\w* сборк', source, re.I)
     assert '/mdvu/data/measurements.json' not in page.links

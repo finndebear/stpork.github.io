@@ -1349,12 +1349,14 @@
   ],
   "catalogueVerification": {
     "stage": "candidate",
-    "commit": "bcedc2a8111697a43420481cbf141dc412ac6a7d",
+    "commit": "ed80851ef511a5f34a3aaecb137e53131b55c7c3",
     "evidence": "/mdvu/data/verification-2026-12-27.json",
     "fixtureSha256": "3766f5b26fbcf0fba95ca9c036b5dc413a94cc4b9465a9cd3eb0ff1e53cd6f5b",
     "rendered": {
-      "macOS": 84
+      "macOS": 84,
+      "Windows": 84
     },
-    "version": "0.7.0"
+    "version": "0.7.0",
+    "workflow": "https://github.com/stpork/mdvu/actions/runs/52018625567"
   }
 }

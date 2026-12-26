@@ -101,6 +101,23 @@ class DownloadButtonsTests(unittest.TestCase):
                 self.assertNotIn('MSI скоро', html)
                 self.assertNotIn('href="https://github.com/stpork/mdvu/releases/download/v0.5.0/mdvu-0.5.0-windows-x86_64.msi"', html)
 
+    def test_mac_signing_follows_selected_installer(self):
+        for version, signed in [('0.6.1', False), ('0.7.0', True), ('0.10.0', True)]:
+            with patch.dict(build.page.__globals__, VERSION=version):
+                for lang, manual_open in [('en', 'Open Anyway'), ('ru', 'Всё равно открыть')]:
+                    html = build.page(lang)
+                    help_text = html.split('id="macos-first-launch"', 1)[1].split('</details>', 1)[0]
+                    self.assertIn(f'MDVu {version}', help_text)
+                    self.assertIn(f'/releases/tag/v{version}', help_text)
+                    self.assertEqual('Developer ID' in help_text, signed)
+                    self.assertEqual(manual_open in help_text, not signed)
+                    self.assertNotIn('com.apple.quarantine', html)
+
+    def test_russian_example_counts(self):
+        for count, noun in [(1, 'пример'), (3, 'примера'), (11, 'примеров'), (14, 'примеров'),
+                            (80, 'примеров'), (84, 'примера'), (101, 'пример'), (112, 'примеров')]:
+            self.assertEqual(build.russian_examples(count), noun)
+
     def test_published_msi_is_in_installation_section(self):
         url = release.REPO + '/releases/download/v0.5.0/mdvu-0.5.0-windows-x86_64.msi'
         with patch.dict(build.page.__globals__, WINDOWS=url, VERSION='0.5.0'):
