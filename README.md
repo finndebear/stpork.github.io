@@ -4,6 +4,8 @@ The product website for [MDVu](https://github.com/stpork/mdvu), hosted at **http
 
 ## Develop
 
+See the [checkout guide](AGENTS.md) for the edit, verification and review workflow.
+
 Static HTML and CSS, with small progressive-enhancement scripts. Python 3 builds the pages; Node.js checks browser scripts. No npm dependencies, framework, runtime API calls or external fonts. Every public page includes the Google tag `G-HHVQNXLXCP` for website analytics, once immediately after `<head>`.
 
 ```sh
@@ -16,7 +18,7 @@ node scripts/check-theme.cjs
 python3 -m http.server 8765 --bind 127.0.0.1
 ```
 
-Edit content in `scripts/build.py`, styles in `mdvu/assets/site.css` and interactions in `mdvu/assets/site.js`. Commit all six generated pages and the 404 page after rebuilding. CI checks deterministic output for every generated route before resolving current release assets and rebuilding for deployment.
+Edit content in `scripts/build.py`, styles in `mdvu/assets/site.css` and interactions in `mdvu/assets/site.js`. Review and commit changes to the six generated pages, the 404 page and the redirects after rebuilding. CI checks deterministic output for every generated route before resolving current release assets and rebuilding for deployment.
 
 ## Browser checks
 
