@@ -115,8 +115,9 @@
 
 /* Independent platform tabs keep both screenshots at the same size. */
 /* Reserve one platform panel while the deferred tab script loads. */
-@media (scripting:enabled){#screenshot-mac:not([hidden]) + #screenshot-win{display:none}}
-@media (scripting:none){.platform-tabs{display:none}#screenshot-win{margin-top:12px}}
+.js #screenshot-mac:not([hidden]) + #screenshot-win{display:none}
+html:not(.js) .platform-tabs{display:none}
+html:not(.js) #screenshot-win{margin-top:12px}
 .platform-tabs{position:relative;display:flex;gap:4px;width:fit-content;margin-bottom:12px;padding:3px;background:var(--surface);border:1px solid var(--line);border-radius:8px}
 .platform-tabs button{border:0;border-radius:5px;padding:6px 16px;background:transparent;color:var(--muted);font-size:12px;font-weight:600}
 .platform-tabs button[aria-selected=true]{background:var(--button-bg);color:var(--button-text)}

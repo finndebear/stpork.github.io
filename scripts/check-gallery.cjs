@@ -134,6 +134,13 @@ async function main(){
   report.browser=browser.version();
   report.executable=process.env.BRAVE_PATH ? 'Brave' : 'Chromium';
   try {
+    const fallback=await browser.newPage({javaScriptEnabled:false});
+    for (const localPath of ['/mdvu/', '/mdvu/ru/']) {
+      await fallback.goto(origin+localPath);
+      assert.equal(await fallback.locator('.platform-tabs:visible').count(),0,localPath);
+      assert.equal(await fallback.locator('.app-screenshot:visible').count(),2,localPath);
+    }
+    await fallback.close();
     const page=await browser.newPage();
     page.on('pageerror',error=>report.errors.push(error.message));
     for (const lang of ['en','ru']){
