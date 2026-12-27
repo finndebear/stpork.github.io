@@ -22,6 +22,6 @@ For UI changes serve the **repository root** with `python3 -m http.server 8765 -
 
 ## Integration
 
-Target `develop` for routine changes. Before merging, verify that [Pages CI](.github/workflows/pages.yml) passed on the current PR head. When CodeRabbit is available, require a completed review of the same commit. If CodeRabbit is unavailable or its review quota is exhausted, proceed without it once CI passes. Recheck after each push.
+Target `develop` for routine changes. Before merging, verify that [Pages CI](.github/workflows/pages.yml) passed on the current PR head. One completed CodeRabbit review of the current changes is enough. If CodeRabbit is unavailable in CI, run it locally. If the local CLI is unavailable, use the CI review alone. If both are unavailable, including due to rate limits, proceed once the required CI tests pass. Recheck after each push.
 
 Publication is separate. Only a run on `main` deploys Pages. Update `mdvu/data/release.json` with `python3 scripts/update-release.py` for a published application release. Keep installer URLs and checksums tied to the public release.
