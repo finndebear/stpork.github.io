@@ -207,16 +207,17 @@ for lang in ('en','ru'):
                 assert source.count('href="'+release['packages'][package]['url']+'" download') == 2
         assert 'id="comparison"' in source and 'class="landing-table"' in source
         comparison_rows = source.split('class="landing-table"', 1)[1].split('<tbody>', 1)[1].split('</tbody>', 1)[0]
-        assert study_url in page.links
+        assert study_url not in page.links
         assert all(tag != 'small' for tag, _ in Page(comparison_rows).tags)
-        for row, series, decimals in zip(comparison_rows.split('</tr>')[:2], (study, current), (2, 1), strict=True):
-            mac = series['macOS']
-            count = series['catalogue']['count']
-            values = [f"{mac['installedBytes']/1048576:.2f}", f"{mac['measurements']['light']['warm']['ramAt8sMiB']:.0f}",
-                      f"{mac['mermaidTiming']['warm']['minMs']/1000:.{decimals}f} "+('s' if lang=='en' else 'с'),
-                      f"{count}/{count}"]
-            assert f'<th scope="row">MDVu {series["version"]}</th>' in row
-            assert re.findall(r'<td>([^<]*)</td>', row) == values
+        row = comparison_rows.split('</tr>', 1)[0]
+        assert comparison_rows.count('<th scope="row">MDVu ') == 1
+        assert f'<th scope="row">MDVu {study["version"]}</th>' in row
+        mac = study['macOS']
+        count = study['catalogue']['count']
+        values = [f"{mac['installedBytes']/1048576:.2f}", f"{mac['measurements']['light']['warm']['ramAt8sMiB']:.0f}",
+                  f"{mac['mermaidTiming']['warm']['minMs']/1000:.2f} "+('s' if lang=='en' else 'с'),
+                  f"{count}/{count}"]
+        assert re.findall(r'<td>([^<]*)</td>', row) == values
         assert source.split('class="landing-table"', 1)[1].split('</thead>', 1)[0].count('<strong>') == 5
         assert source.index('id="comparison"') < source.index('id="why"')
         assert all(p.get('displayName', p['name']) in source for p in comparison['products'])
@@ -229,13 +230,12 @@ for lang in ('en','ru'):
     elif section=='performance/':
         assert all(p.get('displayName', p['name']) in source for p in comparison['products'])
         assert ('Быстродействие' if lang=='ru' else 'Performance') in source
-        assert (f"Производительность MDVu {current['version']}" if lang=='ru'
-                else f"MDVu {current['version']} benchmarks") in source
+        assert 'MDVu · 06.12.2026' in source
         assert f"/commit/{current['commit']}" in source
         assert study_url in page.links and f"MDVu {study['version']}" in source
         assert study['release']['manifest'] in page.links
         assert f"/commit/{study['commit']}" in source
-        assert current['releaseManifest'] in page.links and verification_url in page.links
+        assert verification_url in page.links
     else:
         cards=[a for tag,a in page.tags if tag=='article' and 'diagram-card' in a.get('class','')]
         assert {a["id"] for a in cards} == gallery_ids
@@ -257,6 +257,7 @@ for lang in ('en','ru'):
             assert page.meta['description'].startswith('84 примера ') and '84 примеров' not in source
         assert {'#D116', '#D117', '#D118', '#D119'} <= set(page.links)
     assert not re.search(r'MDVu[^<\n]{0,20}\bpreview\b|\bpreview (?:verification|packages|results)\b|предварительн\w* сборк', source, re.I)
+    assert not re.search(r'0\.6\.0|\bM1\b|M4 Pro', source), rel
     assert '/mdvu/data/measurements.json' not in page.links
     assert all(removed not in source for removed in ['class="release"', 'class="enlarge"', 'proof-strip', 'size-section', 'measurement-cards', '37 × 2', 'warm scroll', 'тёплый скролл', 'Замеры', 'Less app.', 'Меньше лишнего.'])
     assert (ROOT/rel).stat().st_size < (170000 if section=='diagrams/' else 65000)

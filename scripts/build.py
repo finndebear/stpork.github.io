@@ -84,16 +84,13 @@ def landing_comparison(lang):
     def row(label, values):
         return '<tr><th scope="row">'+escape(label)+'</th>'+''.join('<td>'+v+'</td>' for v in values)+'</tr>'
 
-    def mdvu_row(study, precision):
-        mac = study['macOS']
-        count = study['catalogue']['count']
-        return row('MDVu '+study['version'], [
-            f"{mac['installedBytes']/1048576:.2f}", f"{mac['measurements']['light']['warm']['ramAt8sMiB']:.0f}",
-            f"{mac['mermaidTiming']['warm']['minMs']/1000:.{precision}f} "+t('s', 'с'), f'{count}/{count}'])
-
     headings = [t('Application', 'Приложение'), '<span title="'+t('Installed Universal app; excludes system browser runtime and user profiles', 'Установленное Universal-приложение; без системного браузерного движка и профилей')+'">'+t('Size · MiB', 'Размер · MiB')+'</span>', '<span title="'+t('Application memory in MiB; recorded sources in comparison data', 'Память приложения в MiB; источники сохранены в данных сравнения')+'">RAM · MiB</span>',
                 '<span title="'+t('Warm process start to the first visible two-node Mermaid diagram; cached SVG allowed', 'Тёплый запуск до первой видимой Mermaid из двух узлов; допускается SVG из кеша')+'">'+t('Warm Mermaid', 'Mermaid · тёплый')+'</span>', '<a href="'+home+'diagrams/">'+t('Diagrams', 'Диаграммы')+' ↗</a>']
-    rows = [mdvu_row(STUDY, 2), mdvu_row(CURRENT, 1)]
+    mac = STUDY['macOS']
+    count = STUDY['catalogue']['count']
+    rows = [row('MDVu '+STUDY['version'], [
+        f"{mac['installedBytes']/1048576:.2f}", f"{mac['measurements']['light']['warm']['ramAt8sMiB']:.0f}",
+        f"{mac['mermaidTiming']['warm']['minMs']/1000:.2f} "+t('s', 'с'), f'{count}/{count}'])]
     for app in data['apps']:
         name = app['name']
         if name == 'MDVu':
@@ -113,9 +110,8 @@ def landing_comparison(lang):
             '<div class="table-scroll" tabindex="0" role="region" aria-label="'+t('Application comparison', 'Сравнение приложений')+'">'
             '<table class="landing-table"><thead><tr>'+''.join('<th scope="col"><strong>'+h+'</strong></th>' for h in headings)+'</tr></thead><tbody>'+''.join(rows)+'</tbody></table></div>'
             '<p class="comparison-note">'+t(
-                f'RAM on Light, best of three warm starts for MDVu. The 0.7.0 test build ran on M4 Pro (27 December 2026, WebKit readiness). The published Universal app occupies {published:.2f} MiB. Earlier M1 runs used screen frames (6 December for 0.6.0, 19 October for other apps).',
-                f'Память на файле Light, для MDVu — лучший из трёх тёплых запусков. В строке 0.7.0 указаны данные тестовой сборки на M4 Pro (27 декабря 2026 года, готовность в WebKit). Релизная сборка Universal занимает {published:.2f} МиБ. На M1 время определяли по кадрам экрана (0.6.0 — 6 декабря, остальные — 19 октября).')
-            +f' <a href="{STUDY_URL}">'+t('Results', 'Результаты')+' ↗</a></p>'
+                f'RAM on the Light document. MDVu shows the fastest of three warm starts to WebKit readiness. Other apps were timed from screen recordings on a different Mac. The published Universal app occupies {published:.2f} MiB.',
+                f'Память измерена на документе Light. Для MDVu указано лучшее время из трёх тёплых запусков до готовности WebKit. Остальные приложения измеряли по записи экрана на другом Mac. Релизная сборка Universal занимает {published:.2f} МиБ.')+'</p>'
             '</section>')
 
 
@@ -128,12 +124,11 @@ def observations(lang, study):
         heading = 'MDVu '+escape(study['version'])+t(' · 27 December 2026', ' · 27 декабря 2026')
         timing_label = t('WebKit ready · s', 'Готовность в WebKit · с')
     else:
-        version = escape(study['version'])
-        heading = t(f'MDVu {version} benchmarks · 6 December 2026', f'Производительность MDVu {version} · 6 декабря 2026')
+        heading = t('MDVu benchmarks · 6 December 2026', 'Производительность MDVu · 6 декабря 2026')
         timing_label = t('First visible content · s', 'Первый видимый результат · с')
     commit = study['commit']
     total = study['catalogue']['count']
-    html = (f'<h2>{heading}</h2><p class="comparison-note">{escape(data["machine"])} · '
+    html = (f'<h2>{heading}</h2><p class="comparison-note">'
             f'<a href="{REPO}/commit/{commit}">{commit[:7]}</a> · Universal {data["installedBytes"]/1048576:.2f} MiB · '
             f'{total}/{total} '+t('diagrams', 'диаграмм')+'</p>')
     labels = [t('Document / start', 'Документ / запуск'), timing_label, t('RAM at 7–8 s · MiB', 'RAM на 7–8-й с · МиБ'), t('RAM after EOF · MiB', 'RAM после конца файла · МиБ'), t('Pass peak · MiB', 'Пик прохода · МиБ')]
@@ -157,8 +152,8 @@ def observations(lang, study):
     html += '<div class="table-scroll" tabindex="0"><table class="performance-summary"><thead><tr>'+''.join('<th>'+v+'</th>' for v in labels)+'</tr></thead><tbody>'+''.join(rows)+'</tbody></table></div>'
     if webkit:
         html += '<p class="comparison-note">'+t(
-            'Time from process creation to text or both Mermaid labels in the WebKit viewport on two consecutive frames. Mermaid and Heavy show the median and range of three starts per SVG cache state. Screen capture on M1 used a different endpoint.',
-            'Время от создания процесса до появления текста или обеих подписей Mermaid в окне WebKit на двух кадрах подряд. Для Mermaid и Heavy указаны медиана и диапазон трёх запусков с пустым и заполненным кешем SVG. На M1 момент появления определяли по записи экрана.')+'</p>'
+            'Time from process creation to text or both Mermaid labels in the WebKit viewport on two consecutive frames. Mermaid and Heavy show the median and range of three starts per SVG cache state. Earlier runs measured the first visible frame on a different Mac.',
+            'Время от создания процесса до появления текста или обеих подписей Mermaid в окне WebKit на двух кадрах подряд. Для Mermaid и Heavy указаны медиана и диапазон трёх запусков с пустым и заполненным кешем SVG. В предыдущих замерах на другом Mac фиксировали первый видимый кадр.')+'</p>'
         html += '<p class="comparison-note">'+t(
             'Memory from the first scroll pass per file and cache state. RAM includes WebKit and helpers. Medians at 7–8 s from launch and 5–10 s after the last line. The four input files match the December 6 series byte for byte.',
             'Память измерена на первом проходе каждого файла в каждом режиме. В расход памяти включены WebKit и вспомогательные процессы. Приведены медианы через 7–8 с после запуска и через 5–10 с после последней строки. Все четыре файла побайтно совпадают с серией 6 декабря.')+'</p>'
@@ -177,7 +172,7 @@ def observations(lang, study):
     html += '<p class="comparison-note">'+t(f'Published macOS packages (MiB): DMG {dmg:.2f}, Universal ZIP {universal_zip:.2f}.', f'Опубликованные пакеты macOS (МиБ): DMG {dmg:.2f}, Universal ZIP {universal_zip:.2f}.')+'</p>'
     windows = CURRENT['windows']
     html += '<p class="comparison-note">'+t(f"Windows x64: {windows['zipBytes']/1048576:.2f} MiB portable ZIP, {windows['msiBytes']/1048576:.2f} MiB MSI. Verified via RDP with native WebView2 on {windows['fixtureCount']} documents and {windows['catalogueCount']} examples.", f"Windows x64: ZIP {windows['zipBytes']/1048576:.2f} МиБ, MSI {windows['msiBytes']/1048576:.2f} МиБ. Проверено через RDP в WebView2 на {windows['fixtureCount']} документах и {windows['catalogueCount']} примерах.")+'</p>'
-    return html+'<div class="sources"><a href="/mdvu/data/verification-2026-12-06.json">'+t('Verification results (JSON)', 'Результаты проверки (JSON)')+' ↓</a><a href="'+escape(CURRENT['releaseManifest'], quote=True)+'">'+t('Release manifest (JSON)', 'Манифест релиза (JSON)')+' ↓</a></div>'
+    return html+'<div class="sources"><a href="/mdvu/data/verification-2026-12-06.json">'+t('Verification results (JSON)', 'Результаты проверки (JSON)')+' ↓</a></div>'
 
 
 def full_pass_observations(lang):
@@ -227,7 +222,7 @@ def full_pass_observations(lang):
     if any(r.get('startupOnlyReview') for r in records):
         intro += '<p class="comparison-note">'+t('† Startup timing and first-8-s RAM are qualified independently; later traversal was not confirmed by the input adapter. The paired cold pass completed. The later observed peak is not a full-file memory result.', '† Время старта и RAM за первые 8 с проверены отдельно; последующая прокрутка не подтверждена стендом. Парный холодный проход завершён. Поздний наблюдаемый пик не является памятью полного файла.')+'</p>'
     method = intro
-    html = '<p class="comparison-note">'+t(f'Partial comparison: {qualified}/192 startup observations; {total}/192 full-document passes.', f'Неполное сравнение: {qualified}/192 наблюдений старта; {total}/192 полных проходов.')+'</p><p class="comparison-note">Apple M1 · 8 GiB · macOS 27.0.1 · 18 Oct 2026</p>'
+    html = '<p class="comparison-note">'+t(f'Partial comparison: {qualified}/192 startup observations; {total}/192 full-document passes.', f'Неполное сравнение: {qualified}/192 наблюдений старта; {total}/192 полных проходов.')+'</p><p class="comparison-note">macOS 27.0.1 · 18 Oct 2026</p>'
     names = [app['name'] for app in data['apps']]
     if all(all(phase in pairs.get((name, 'common-test-light.md'), {}) for phase in ['cold', 'warm']) for name in names):
         for phase, title in [('cold', t('Cold start', 'Холодный старт')), ('warm', t('Warm start', 'Тёплый старт'))]:
@@ -250,7 +245,7 @@ def full_pass_observations(lang):
     html += '<div class="sources"><a href="/mdvu/data/full-pass-performance.json">'+t('Every attempt (JSON)','Все попытки (JSON)')+' ↓</a><a href="/mdvu/data/BENCHMARK-PROTOCOL.md">'+t('Protocol','Методика')+' ↓</a></div>'
     verification = ROOT/'mdvu/data/verification-2026-10-19.json'
     if verification.exists():
-        return observations(lang, STUDY) + '<details><summary>MDVu '+CURRENT['version']+' · 06.12.2026</summary>' + observations(lang, CURRENT) + '</details>' + verified_observations(json.loads(verification.read_text()), lang) + '<details><summary>'+t('18 October archive · superseded RAM attribution', 'Архив 18 октября · прежний учёт RAM')+'</summary><p class="comparison-note">'+t('The current comparison above replaces these older size, startup and RAM observations. The older sampler used temporal attribution for WebKit and did not consistently count other application-owned XPC services; use the new responsible-PID measurements for RAM comparisons.', 'Новое сравнение выше заменяет прежние наблюдения размера, старта и RAM. Старый стенд относил WebKit по времени запуска и не всегда учитывал другие XPC-службы приложения; для сравнения RAM используйте новые измерения с системной атрибуцией владельца.')+'</p>'+html+'</details>'
+        return observations(lang, STUDY) + '<details><summary>MDVu · 06.12.2026</summary>' + observations(lang, CURRENT) + '</details>' + verified_observations(json.loads(verification.read_text()), lang) + '<details><summary>'+t('18 October archive · superseded RAM attribution', 'Архив 18 октября · прежний учёт RAM')+'</summary><p class="comparison-note">'+t('The current comparison above replaces these older size, startup and RAM observations. The older sampler used temporal attribution for WebKit and did not consistently count other application-owned XPC services; use the new responsible-PID measurements for RAM comparisons.', 'Новое сравнение выше заменяет прежние наблюдения размера, старта и RAM. Старый стенд относил WebKit по времени запуска и не всегда учитывал другие XPC-службы приложения; для сравнения RAM используйте новые измерения с системной атрибуцией владельца.')+'</p>'+html+'</details>'
     return html
 
 
@@ -270,7 +265,7 @@ def verified_observations(data, lang):
     records = {(r['app'], r['fixture'], r['cacheState']): r for r in data['measurements']}
     def table(headings, rows):
         return '<div class="table-scroll" tabindex="0"><table class="performance-summary"><thead><tr>'+''.join('<th scope="col">'+h+'</th>' for h in headings)+'</tr></thead><tbody>'+''.join('<tr><th scope="row">'+escape(row[0])+'</th>'+''.join('<td>'+escape(str(v))+'</td>' for v in row[1:])+'</tr>' for row in rows)+'</tbody></table></div>'
-    html = '<h2>'+t('Release 0.5.0 verification · 19 October', 'Проверка релиза 0.5.0 · 19 октября')+'</h2><p class="comparison-note">'+escape(data['machine'])+'</p><p class="comparison-note">'+t('Same inputs, one document per fresh process, built-in renderers. Cold clears identified application caches; the OS file cache remains. Warm follows a completed cold traversal. Times come from compositor frames and process birth, before input. Each cell is one observation, not a statistical ranking. Default window sizes differ between apps.', 'Одинаковые файлы, один документ на новый процесс, встроенные движки. Холодный запуск — после очистки известных кешей приложения; файловый кеш ОС остаётся. Тёплый — после полного холодного прохода. Время определяется по системным кадрам от рождения процесса, до ввода. Каждая ячейка — одно наблюдение, а не статистический рейтинг. Размеры окон по умолчанию различаются.')+'</p>'
+    html = '<h2>'+t('Release 0.5.0 verification · 19 October', 'Проверка релиза 0.5.0 · 19 октября')+'</h2><p class="comparison-note">'+t('Same inputs, one document per fresh process, built-in renderers. Cold clears identified application caches; the OS file cache remains. Warm follows a completed cold traversal. Times come from compositor frames and process birth, before input. Each cell is one observation, not a statistical ranking. Default window sizes differ between apps.', 'Одинаковые файлы, один документ на новый процесс, встроенные движки. Холодный запуск — после очистки известных кешей приложения; файловый кеш ОС остаётся. Тёплый — после полного холодного прохода. Время определяется по системным кадрам от рождения процесса, до ввода. Каждая ячейка — одно наблюдение, а не статистический рейтинг. Размеры окон по умолчанию различаются.')+'</p>'
     for phase in ['cold', 'warm']:
         rows = []
         for app in data['apps']:
