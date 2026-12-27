@@ -110,8 +110,8 @@ def landing_comparison(lang):
             '<div class="table-scroll" tabindex="0" role="region" aria-label="'+t('Application comparison', 'Сравнение приложений')+'">'
             '<table class="landing-table"><thead><tr>'+''.join('<th scope="col"><strong>'+h+'</strong></th>' for h in headings)+'</tr></thead><tbody>'+''.join(rows)+'</tbody></table></div>'
             '<p class="comparison-note">'+t(
-                f'RAM on the Light document. MDVu shows the fastest of three warm starts to WebKit readiness. Other apps were timed from screen recordings on a different Mac. The published Universal app occupies {published:.2f} MiB.',
-                f'Память измерена на документе Light. Для MDVu указано лучшее время из трёх тёплых запусков до готовности WebKit. Остальные приложения измеряли по записи экрана на другом Mac. Релизная сборка Universal занимает {published:.2f} МиБ.')+'</p>'
+                f'RAM on the Light document. MDVu shows the fastest of three warm starts to WebKit readiness. The published Universal app occupies {published:.2f} MiB.',
+                f'Память измерена на документе Light. Для MDVu указано лучшее время из трёх тёплых запусков до готовности WebKit. Релизная сборка Universal занимает {published:.2f} МиБ.')+'</p>'
             '</section>')
 
 
