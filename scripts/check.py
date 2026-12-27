@@ -338,8 +338,14 @@ print('PASS STPlayer migration: both old entry points redirect to the new websit
 assert (ROOT/'mdvu/assets/site.js').stat().st_size < 5500
 assert (ROOT/'mdvu/assets/theme.js').stat().st_size < 4000
 for platform in ('mac', 'win'):
-    assert (ROOT/f'mdvu/assets/mdvu-{platform}.webp').stat().st_size < 200000
-    assert (ROOT/f'mdvu/assets/mdvu-{platform}-720.webp').stat().st_size < 80000
+    for variant in ('', '-dark'):
+        base = ROOT/f'mdvu/assets/mdvu-{platform}{variant}'
+        assert base.with_suffix('.webp').stat().st_size < 200000
+        assert base.with_name(base.name+'-720.webp').stat().st_size < 80000
+        with base.with_suffix('.png').open('rb') as image:
+            header = image.read(24)
+        assert header[:8] == b'\x89PNG\r\n\x1a\n'
+        assert (int.from_bytes(header[16:20], 'big'), int.from_bytes(header[20:24], 'big')) == (2560, 1440)
 print('PASS sitemap and asset budgets')
 for doc in ['BENCHMARK-PROTOCOL.md','comparison-history-2026-10-17.md']:
     file = ROOT/'mdvu/data'/doc

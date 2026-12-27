@@ -9,6 +9,15 @@
     const theme = chosen || (preference.matches ? 'dark' : 'light');
     document.documentElement.dataset.theme = theme;
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#0d1624' : '#f7f9fc');
+    const preview = document.querySelector('.image-dialog[open] img');
+    document.querySelectorAll('.screenshot-link[data-dark]').forEach(link => {
+      const enlarged = preview && preview.src === link.href;
+      link.querySelectorAll('source[media]').forEach(source => {
+        source.media = theme === 'dark' ? 'all' : 'not all';
+      });
+      link.href = link.dataset[theme];
+      if (enlarged) preview.src = link.href;
+    });
     document.querySelectorAll('[data-theme-toggle]').forEach(button => {
       const label = document.documentElement.lang === 'ru'
         ? `Переключить на ${theme === 'dark' ? 'светлую' : 'тёмную'} тему`

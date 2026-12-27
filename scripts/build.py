@@ -413,9 +413,24 @@ def hero_screenshots(lang):
         alt = (f'MDVu на {label}: Markdown, формулы, выноски и диаграммы, оглавление и навигатор файлов' if lang == 'ru' else f'MDVu on {label} showing Markdown, math, callouts and diagrams, with a table of contents and file navigator')
         enlarge = f'Увеличить скриншот {label}' if lang == 'ru' else f'Enlarge the {label} screenshot'
         asset = f'/mdvu/assets/mdvu-{platform}'
-        urls = {suffix: asset+suffix+'?v='+hashlib.sha256((ROOT/(asset+suffix).lstrip('/')).read_bytes()).hexdigest()[:12]
-                for suffix in ('.jpg', '.webp', '-720.webp')}
-        panels.append(f'<div id="screenshot-{platform}" role="tabpanel" aria-labelledby="tab-{platform}"><a class="screenshot-link" href="{urls[".jpg"]}" data-preview aria-haspopup="dialog" aria-label="{enlarge}"><picture><source type="image/webp" srcset="{urls["-720.webp"]} 720w, {urls[".webp"]} 1440w" sizes="(max-width: 760px) min(92vw, 520px), min(46vw, 436px)"><img class="app-screenshot" src="{urls[".jpg"]}" width="1440" height="1760" loading="{"eager" if selected else "lazy"}" fetchpriority="{"high" if selected else "auto"}" alt="{alt}"></picture>{preview_badge()}</a></div>')
+        def url(suffix):
+            path = asset + suffix
+            version = hashlib.sha256((ROOT / path.lstrip('/')).read_bytes()).hexdigest()[:12]
+            return f'{path}?v={version}'
+
+        sizes = '(max-width: 760px) min(92vw, 520px), min(47vw, 540px)'
+        dark_media = 'media="(prefers-color-scheme: dark)"'
+        light, dark = url('.png'), url('-dark.png')
+        panels.append(
+            f'<div id="screenshot-{platform}" role="tabpanel" aria-labelledby="tab-{platform}">'
+            f'<a class="screenshot-link" href="{light}" data-light="{light}" data-dark="{dark}" '
+            f'data-preview aria-haspopup="dialog" aria-label="{enlarge}"><picture>'
+            f'<source {dark_media} type="image/webp" srcset="{url("-dark-720.webp")} 720w, {url("-dark.webp")} 1440w" sizes="{sizes}">'
+            f'<source {dark_media} srcset="{dark}">'
+            f'<source type="image/webp" srcset="{url("-720.webp")} 720w, {url(".webp")} 1440w" sizes="{sizes}">'
+            f'<img class="app-screenshot" src="{url(".jpg")}" width="2560" height="1440" '
+            f'loading="{"eager" if selected else "lazy"}" fetchpriority="{"high" if selected else "auto"}" '
+            f'alt="{alt}"></picture>{preview_badge()}</a></div>')
     label = 'Платформа' if lang == 'ru' else 'Platform'
     return f'<figure class="hero-visual"><div class="platform-tabs" role="tablist" aria-label="{label}">{"".join(tabs)}</div>{"".join(panels)}</figure>'
 
@@ -463,7 +478,7 @@ def page(lang, section=None):
         (t('Is it free for commercial use?', 'Можно использовать бесплатно в работе?'), t('Yes. MDVu is released under the MIT license, with no subscription or paid feature tier. Bundled third-party components retain their own licenses, listed in the repository.', 'Да. MDVu распространяется под лицензией MIT, без подписки и платных уровней функций. Встроенные сторонние компоненты сохраняют собственные лицензии, перечисленные в репозитории.')),
     ]
     structured = {'@context':'https://schema.org','@graph':[
-        {'@type':'SoftwareApplication','@id':BASE+'/#app','name':'MDVu','url':BASE+'/', 'applicationCategory':'UtilitiesApplication','operatingSystem':(['macOS 13+', 'Windows 10/11 x64'] if WINDOWS else ['macOS 13+']),'softwareVersion':VERSION,'description':app_description,'image':BASE+'/assets/mdvu-mac.jpg','screenshot':[BASE+'/assets/mdvu-mac.jpg',BASE+'/assets/mdvu-win.jpg'],'downloadUrl':[DOWNLOAD]+([WINDOWS] if WINDOWS else []),'sameAs':REPO,'isAccessibleForFree':True,'releaseNotes':REPO+'/releases/tag/v'+VERSION,'featureList':['Native macOS and Windows Markdown viewer', 'CommonMark, GFM and Obsidian Markdown extensions', 'Offline Mermaid, PlantUML, ZenUML, Graphviz DOT, C4 and ArchiMate diagrams', 'LaTeX math with KaTeX and MathML', 'Search, outline, folder navigation and zoom'],'license':'https://opensource.org/license/mit','offers':{'@type':'Offer','price':'0','priceCurrency':'USD'},'author':{'@type':'Person','name':'Finn de Bear','url':'https://github.com/stpork'}},
+        {'@type':'SoftwareApplication','@id':BASE+'/#app','name':'MDVu','url':BASE+'/', 'applicationCategory':'UtilitiesApplication','operatingSystem':(['macOS 13+', 'Windows 10/11 x64'] if WINDOWS else ['macOS 13+']),'softwareVersion':VERSION,'description':app_description,'image':BASE+'/assets/mdvu-mac.jpg','screenshot':[BASE+f'/assets/mdvu-{platform}{variant}.png' for platform in ('mac', 'win') for variant in ('', '-dark')],'downloadUrl':[DOWNLOAD]+([WINDOWS] if WINDOWS else []),'sameAs':REPO,'isAccessibleForFree':True,'releaseNotes':REPO+'/releases/tag/v'+VERSION,'featureList':['Native macOS and Windows Markdown viewer', 'CommonMark, GFM and Obsidian Markdown extensions', 'Offline Mermaid, PlantUML, ZenUML, Graphviz DOT, C4 and ArchiMate diagrams', 'LaTeX math with KaTeX and MathML', 'Search, outline, folder navigation and zoom'],'license':'https://opensource.org/license/mit','offers':{'@type':'Offer','price':'0','priceCurrency':'USD'},'author':{'@type':'Person','name':'Finn de Bear','url':'https://github.com/stpork'}},
         {'@type':'WebSite','@id':BASE+'/#website','name':'MDVu','alternateName':'MDVu Markdown Viewer','url':BASE+'/','inLanguage':['en','ru']},
         {'@type':'WebPage','@id':url+'#webpage','url':url,'name':title,'description':description,'inLanguage':lang,'isPartOf':{'@id':BASE+'/#website'},'about':{'@id':BASE+'/#app'}}
     ]}
@@ -556,7 +571,7 @@ Euler’s identity: <span class="code-blue">$e^&#123;i\\pi&#125; + 1 = 0$</span>
 <section class="section container faq-section"><div><h2>{t('Questions and answers','Вопросы и ответы')}</h2><p>{t('More details in the','Подробнее — в')} <a href="{REPO}#readme">README ↗</a></p></div><div class="faq">{faq_html}</div></section>
 </main>
 <footer class="container footer"><a class="brand" href="{'/mdvu/ru/' if ru else '/mdvu/'}"><img src="/mdvu/assets/icon.webp" width="28" height="28" loading="lazy" alt=""><span>MDVu<span class="brand-dot">.</span></span></a><p>Markdown · Mermaid · PlantUML · ZenUML</p><nav aria-label="{t('Footer navigation','Ссылки в подвале')}"><a href="/mdvu/privacy/#{lang}">{t('Privacy','Конфиденциальность')}</a><a href="{REPO}/blob/develop/LICENSE">MIT License</a><a href="{REPO}/releases">{t('Changelog','Релизы')}</a><a href="{REPO}/issues">{t('Feedback','Обратная связь')} ↗</a></nav><small><a href="mailto:finndebear@gmail.com">© 2026 Finn de Bear</a></small></footer>
-<dialog class="image-dialog" aria-label="{t('Image preview','Просмотр изображения')}"><button type="button" class="close-dialog" aria-label="{t('Close preview','Закрыть изображение')}">✕</button><div class="preview-content" hidden></div><img width="1440" height="1760" alt="{t('Full MDVu application screenshot','Полный скриншот приложения MDVu')}"></dialog><div class="toast" role="status" aria-live="polite"></div>
+<dialog class="image-dialog" aria-label="{t('Image preview','Просмотр изображения')}"><button type="button" class="close-dialog" aria-label="{t('Close preview','Закрыть изображение')}">✕</button><div class="preview-content" hidden></div><img width="2560" height="1440" alt="{t('Full MDVu application screenshot','Полный скриншот приложения MDVu')}"></dialog><div class="toast" role="status" aria-live="polite"></div>
 </body></html>'''
     if section:
         heading = t('Performance','Быстродействие') if section == 'performance' else t('Diagrams','Диаграммы')
