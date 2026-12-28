@@ -238,7 +238,7 @@ for lang in ('en','ru'):
         assert ('/mdvu/' + ('ru/' if lang=='ru' else '') + 'performance/') not in page.links
         assert 'Cold &amp; warm starts' not in source and 'comparison-details' not in source
         assert 'N/A' in source
-        assert ('>Warm Mermaid</span>' if lang == 'en' else '>Mermaid · тёплый</span>') in source
+        assert ('>First diagram</span>' if lang == 'en' else '>Первая диаграмма</span>') in source
         assert ('Diagrams ↗</a>' if lang == 'en' else 'Диаграммы ↗</a>') in source
         assert source.index('class="hero-visual"') < source.index('id="comparison"')
     elif section=='performance/':

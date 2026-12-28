@@ -87,7 +87,7 @@ def landing_comparison(lang):
 
     warm_runs = len(STUDY['macOS']['mermaidTiming']['warm']['samples'])
     headings = [t('Application', 'Приложение'), '<span title="'+t('Installed Universal app; excludes system browser runtime and user profiles', 'Установленное Universal-приложение; без системного браузерного движка и профилей')+'">'+t('Size · MiB', 'Размер · MiB')+'</span>', '<span title="'+t('Application memory in MiB; recorded sources in comparison data', 'Память приложения в MiB; источники сохранены в данных сравнения')+'">RAM · MiB</span>',
-                '<span title="'+t(f'Warm start to a visible two-node Mermaid diagram. MDVu uses the fastest of {warm_runs} starts in WebKit with a cached SVG.', f'Тёплый запуск до появления схемы Mermaid из двух узлов. Для MDVu взят лучший из {warm_runs} запусков в WebKit с SVG из кеша.')+'">'+t('Warm Mermaid', 'Mermaid · тёплый')+'</span>', '<a href="'+home+'diagrams/">'+t('Diagrams', 'Диаграммы')+' ↗</a>']
+                '<span title="'+t(f'Warm start to a visible two-node Mermaid diagram. MDVu uses the fastest of {warm_runs} starts in WebKit with a cached SVG.', f'Тёплый запуск до появления схемы Mermaid из двух узлов. Для MDVu взят лучший из {warm_runs} запусков в WebKit с SVG из кеша.')+'">'+t('First diagram', 'Первая диаграмма')+'</span>', '<a href="'+home+'diagrams/">'+t('Diagrams', 'Диаграммы')+' ↗</a>']
     mac = STUDY['macOS']
     count = STUDY['catalogue']['count']
     rows = [row('MDVu '+STUDY['version'], [
