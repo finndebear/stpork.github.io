@@ -49,19 +49,19 @@ verification_url = '/mdvu/data/verification-2026-12-06.json'
 assert len(gallery_ids) == len(gallery)
 gallery_proof = gallery_data.get('catalogueVerification')
 catalogue = (ROOT/'mdvu/data/test-diagrams-current.md').read_bytes()
-study_url = gallery_proof['evidence']
-assert re.fullmatch(r'/mdvu/data/verification-\d{4}-\d{2}-\d{2}\.json', study_url)
-study = json.loads((ROOT / study_url.lstrip('/')).read_text())
-assert gallery_proof['version'] == study['version'] == '0.7.0'
-assert gallery_proof['stage'] == study['stage'] == 'candidate'
-assert re.fullmatch(r'[0-9a-f]{40}', gallery_proof['commit']) and gallery_proof['commit'] == study['catalogue']['ciCommit']
+gallery_url = gallery_proof['evidence']
+assert re.fullmatch(r'/mdvu/data/verification-\d{4}-\d{2}-\d{2}\.json', gallery_url)
+gallery_study = json.loads((ROOT / gallery_url.lstrip('/')).read_text())
+assert gallery_proof['version'] == gallery_study['version'] == '0.7.0'
+assert gallery_proof['stage'] == gallery_study['stage'] == 'candidate'
+assert re.fullmatch(r'[0-9a-f]{40}', gallery_proof['commit']) and gallery_proof['commit'] == gallery_study['catalogue']['ciCommit']
 assert gallery_proof['rendered'] == {'macOS': len(gallery), 'Windows': len(gallery)}
-assert gallery_proof['workflow'] == study['catalogue']['workflow']
+assert gallery_proof['workflow'] == gallery_study['catalogue']['workflow']
 assert re.fullmatch(r'https://github\.com/stpork/mdvu/actions/runs/\d+', gallery_proof['workflow'])
-assert sorted(gallery_ids) == study['catalogue']['windowsVisibleCases']
+assert sorted(gallery_ids) == gallery_study['catalogue']['windowsVisibleCases']
 for platform in ('macOS', 'Windows'):
     for audit in ('catalogue','visible-before-zoom'):
-        assert re.fullmatch('[a-f0-9]{64}', study['catalogue']['ciReportSha256'][platform][audit])
+        assert re.fullmatch('[a-f0-9]{64}', gallery_study['catalogue']['ciReportSha256'][platform][audit])
 assert gallery_proof['fixtureSha256'] == hashlib.sha256(catalogue).hexdigest()
 examples = re.findall(r'^## (D\d{3}).*?\n\n```(\w+)\n(.*?)\n```', catalogue.decode(), re.M | re.S)
 assert examples == [(c['id'], c['language'], c['source']) for c in gallery]
@@ -78,6 +78,21 @@ for case in gallery:
     for box in root.iter('{http://www.w3.org/2000/svg}foreignObject'):
         assert len(box) and all(child.tag.startswith('{http://www.w3.org/1999/xhtml}') for child in box), case['id']
     assert hashlib.sha256(case['source'].encode()).hexdigest() == case['sourceSha256']
+
+comparison = json.loads((ROOT/'mdvu/data/comparison.json').read_text())
+study_url = comparison['mdvuEvidence']
+assert re.fullmatch(r'/mdvu/data/verification-\d{4}-\d{2}-\d{2}\.json', study_url)
+study = json.loads((ROOT / study_url.lstrip('/')).read_text())
+assert study_url == f"/mdvu/data/verification-{date.fromisoformat(study['verifiedAt'])}.json"
+assert study['stage'] == 'release'
+assert study['commit'] == study['release']['commit'] == study['catalogue']['ciCommit']
+assert study['macOS']['binarySha256'] == study['release']['macOSUniversalBinarySha256']
+assert study['macOS']['installedBytes'] == study['release']['macOSUniversalInstalledBytes']
+assert sorted(gallery_ids) == study['catalogue']['windowsVisibleCases']
+assert re.fullmatch(r'https://github\.com/stpork/mdvu/actions/runs/\d+', study['catalogue']['workflow'])
+for platform in ('macOS', 'Windows'):
+    for audit in ('catalogue', 'visible-before-zoom'):
+        assert re.fullmatch('[a-f0-9]{64}', study['catalogue']['ciReportSha256'][platform][audit])
 
 seo_titles = set()
 seo_descriptions = set()
@@ -184,7 +199,6 @@ for lang in ('en','ru'):
         elif parsed.fragment:
             assert parsed.fragment in page.ids, f'{rel}: missing anchor {link}'
     release = json.loads((ROOT/'mdvu/data/release.json').read_text())
-    comparison = json.loads((ROOT/'mdvu/data/comparison.json').read_text())
     if not section:
         version_label = (f"The installers on this page are for MDVu {release['version']}." if lang == 'en'
                          else f"На странице доступны установщики MDVu {release['version']}.")
@@ -251,7 +265,7 @@ for lang in ('en','ru'):
         assert {a['href'] for tag, a in page.tags if tag == 'a' and 'data-preview' in a} == diagram_urls
         assert {a['src'] for tag, a in page.tags if tag == 'img' and '/diagrams/' in a.get('src', '')} == diagram_urls
         assert 'class="image-dialog"' in source
-        assert study_url in page.links and gallery_proof['version'] in source
+        assert gallery_url in page.links and gallery_proof['version'] in source
         assert gallery_proof['workflow'] in page.links
         if lang == 'ru' and len(gallery) == 84:
             assert page.meta['description'].startswith('84 примера ') and '84 примеров' not in source
@@ -423,7 +437,7 @@ if stable['version'] == published['version']:
         p['url'].split('/')[-1]: (p['bytes'], p['sha256']) for p in stable['packages'].values()}
 if stable['version'] == current['version']:
     assert {k: v['bytes'] for k, v in current['packages'].items()} == {k: v['bytes'] for k, v in stable['packages'].items()}
-assert all(gallery_data[key] == study['macOS'][key] for key in ('binarySha256', 'coreSha256'))
+assert all(gallery_data[key] == gallery_study['macOS'][key] for key in ('binarySha256', 'coreSha256'))
 assert study['catalogue']['count'] == len(gallery)
 assert gallery_proof['fixtureSha256'] == study['catalogue']['fixtureSha256']
 assert study['catalogue']['macOSVisible'] and study['catalogue']['macOSVisibleCases'] == sorted(gallery_ids)
@@ -434,7 +448,8 @@ for chart, metric in [('diagram','mermaidTiming'), ('heavy','heavyTiming')]:
     for phase in ('cold','warm'):
         result = study['macOS'][metric][phase]
         observed = sorted(sample['readyMs'] for sample in result['samples'])
-        assert (result['minMs'], result['medianMs'], result['maxMs']) == tuple(observed)
+        assert len(observed) == (15 if chart == 'diagram' else 3)
+        assert (result['minMs'], result['medianMs'], result['maxMs']) == (observed[0], observed[len(observed)//2], observed[-1])
         assert all((sample['cacheBefore'] == 0) == (phase == 'cold') for sample in result['samples'])
         assert study['macOS']['measurements'][chart][phase]['readyMs'] == result['samples'][0]['readyMs']
 for key, phases in current['macOS']['measurements'].items():

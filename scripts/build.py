@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Build both zero-dependency, fully rendered language versions."""
+from datetime import date
 from pathlib import Path
 import json
 import hashlib
@@ -23,10 +24,11 @@ GOOGLE_TAG = '''<!-- Google tag (gtag.js) -->
 RELEASE_DATA = json.loads((ROOT/'mdvu/data/release.json').read_text())
 DIAGRAMS = json.loads((ROOT/'mdvu/data/diagram-compatibility.json').read_text())
 GALLERY = json.loads((ROOT/'mdvu/data/diagram-gallery.json').read_text())
-STUDY_URL = GALLERY['catalogueVerification']['evidence']
+COMPARISON = json.loads((ROOT/'mdvu/data/comparison.json').read_text())
+STUDY_URL = COMPARISON['mdvuEvidence']
 STUDY = json.loads((ROOT / STUDY_URL.lstrip('/')).read_text())
 CURRENT = json.loads((ROOT/'mdvu/data/verification-2026-12-06.json').read_text())
-PRODUCTS = json.loads((ROOT/'mdvu/data/comparison.json').read_text())['products']
+PRODUCTS = COMPARISON['products']
 REPORTED_RESULTS = {p['name']: p['reportedResults'] for p in PRODUCTS if 'reportedResults' in p}
 APP_LABELS = {p['name']: p.get('displayName', p['name']) for p in PRODUCTS}
 VERSION = RELEASE_DATA['version']
@@ -79,7 +81,6 @@ def landing_comparison(lang):
     records = {(r['app'], r['fixture']): r for r in data['measurements']
                if r.get('selectedForComparison', data.get('complete', False)) and r['cacheState'] == 'warm'}
     home = '/mdvu/' + ('ru/' if lang == 'ru' else '')
-    published = STUDY['release']['macOSUniversalInstalledBytes']/1048576
 
     def row(label, values):
         return '<tr><th scope="row">'+escape(label)+'</th>'+''.join('<td>'+v+'</td>' for v in values)+'</tr>'
@@ -110,8 +111,8 @@ def landing_comparison(lang):
             '<div class="table-scroll" tabindex="0" role="region" aria-label="'+t('Application comparison', 'Сравнение приложений')+'">'
             '<table class="landing-table"><thead><tr>'+''.join('<th scope="col"><strong>'+h+'</strong></th>' for h in headings)+'</tr></thead><tbody>'+''.join(rows)+'</tbody></table></div>'
             '<p class="comparison-note">'+t(
-                f'RAM on the Light document. MDVu shows the fastest of three warm starts to WebKit readiness. The published Universal app occupies {published:.2f} MiB.',
-                f'Память измерена на документе Light. Для MDVu указано лучшее время из трёх тёплых запусков до готовности WebKit. Релизная сборка Universal занимает {published:.2f} МиБ.')+'</p>'
+                'RAM was measured on the Light document.',
+                'Память измерена на документе Light.')+'</p>'
             '</section>')
 
 
@@ -121,7 +122,8 @@ def observations(lang, study):
     data = study['macOS']
     metrics = data['measurements']
     if webkit:
-        heading = 'MDVu '+escape(study['version'])+t(' · 27 December 2026', ' · 27 декабря 2026')
+        measured = date.fromisoformat(study['verifiedAt'])
+        heading = f"MDVu {escape(study['version'])} · {measured:%d.%m.%Y}"
         timing_label = t('WebKit ready · s', 'Готовность в WebKit · с')
     else:
         heading = t('MDVu benchmarks · 6 December 2026', 'Производительность MDVu · 6 декабря 2026')
@@ -152,15 +154,11 @@ def observations(lang, study):
     html += '<div class="table-scroll" tabindex="0"><table class="performance-summary"><thead><tr>'+''.join('<th>'+v+'</th>' for v in labels)+'</tr></thead><tbody>'+''.join(rows)+'</tbody></table></div>'
     if webkit:
         html += '<p class="comparison-note">'+t(
-            'Time from process creation to text or both Mermaid labels in the WebKit viewport on two consecutive frames. Mermaid and Heavy show the median and range of three starts per SVG cache state. Earlier runs measured the first visible frame on a different Mac.',
-            'Время от создания процесса до появления текста или обеих подписей Mermaid в окне WebKit на двух кадрах подряд. Для Mermaid и Heavy указаны медиана и диапазон трёх запусков с пустым и заполненным кешем SVG. В предыдущих замерах на другом Mac фиксировали первый видимый кадр.')+'</p>'
+            'Time from process creation to text or both Mermaid labels in the WebKit viewport on two consecutive frames. The table shows medians and ranges for 15 Mermaid starts and 3 Heavy starts per SVG cache state. Earlier runs measured the first visible frame on a different Mac.',
+            'Время от создания процесса до появления текста или обеих подписей Mermaid в окне WebKit на двух кадрах подряд. Для каждого состояния кеша SVG указаны медиана и диапазон по 15 запускам Mermaid и 3 запускам Heavy. В предыдущих замерах на другом Mac фиксировали первый видимый кадр.')+'</p>'
         html += '<p class="comparison-note">'+t(
             'Memory from the first scroll pass per file and cache state. RAM includes WebKit and helpers. Medians at 7–8 s from launch and 5–10 s after the last line. The four input files match the December 6 series byte for byte.',
             'Память измерена на первом проходе каждого файла в каждом режиме. В расход памяти включены WebKit и вспомогательные процессы. Приведены медианы через 7–8 с после запуска и через 5–10 с после последней строки. Все четыре файла побайтно совпадают с серией 6 декабря.')+'</p>'
-        installed = study['release']['macOSUniversalInstalledBytes']/1048576
-        html += '<p class="comparison-note">'+t(
-            f'The table uses the test build above. The published Universal app occupies {installed:.2f} MiB.',
-            f'В таблице приведены данные тестовой сборки. Релизная сборка Universal занимает {installed:.2f} МиБ.')+'</p>'
         return (html + '<div class="sources"><a href="'+STUDY_URL+'">'+t('Measurements (JSON)', 'Результаты (JSON)')+' ↓</a>'
                 '<a href="'+study['release']['manifest']+'">'+t('Release manifest (JSON)', 'Манифест релиза (JSON)')+' ↓</a></div>')
     html += '<p class="comparison-note">'+t('Matching document hashes. Fresh processes, empty SVG cache for cold starts, populated cache for warm starts. RAM includes macOS-attributed WebKit and helper processes. After EOF is the median 5–10 seconds after reaching the final document marker. This series scrolls in the reader with overlapping viewports. Historical peaks used a native scroll helper on a different macOS version.', 'Контрольные суммы документов совпадают. Для холодного запуска — новый процесс и пустой кеш SVG, для тёплого — заполненный кеш. RAM включает процессы WebKit и службы, отнесённые macOS к приложению. После конца файла указана медиана за 5–10 секунд после достижения конечного маркера. В этой серии просмотр прокручивался участками с перекрытием. Исторический замер пика использовал нативную прокрутку на другой версии macOS.')+'</p>'

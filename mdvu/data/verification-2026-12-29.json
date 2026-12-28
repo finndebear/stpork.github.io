@@ -1,0 +1,642 @@
+{
+  "stage": "release",
+  "version": "0.7.1",
+  "commit": "6004cc843b2d79b94d6aa954b25a47c30ea53cfd",
+  "verifiedAt": "2026-12-29",
+  "catalogue": {
+    "count": 84,
+    "runtimeManifest": {
+      "compression": "Brotli / .br, quality 11, lgwin 24",
+      "packages": {
+        "@mermaid-js/layout-elk": "13.0.0",
+        "@plantuml/core": "1.2026.10",
+        "@viz-js/viz": "3.32.0",
+        "elkjs": "0.12.2",
+        "esbuild": "0.28.2",
+        "katex": "0.19.2",
+        "mermaid": "13.0.0"
+      },
+      "stdlib": {
+        "c4": {
+          "version": "2.14.0",
+          "license": "MIT",
+          "url": "https://raw.githubusercontent.com/plantuml/plantuml/v1.2026.10/src/main/teavm/stdlib/c4.min.js",
+          "sha256": "455ba941efb5b1bed8de33dd2f55db53c7be0de7f86aabe04bcbc3d1024051e7"
+        },
+        "archimate": {
+          "version": "3.2.2",
+          "license": "MIT",
+          "url": "https://raw.githubusercontent.com/plantuml/plantuml/v1.2026.10/src/main/teavm/stdlib/archimate.min.js",
+          "sha256": "71474d49e5c0cbfa47d5f41c3fc7656f6715acb431678957d8e84e20564a1256"
+        }
+      },
+      "assets": {
+        "mermaid": {
+          "sourceBytes": 4173753,
+          "compressedBytes": 1094995,
+          "sha256": "57dd97fe74ea30c42cf81c0645710fc18a424b8df33f6170db9b9d6c66d62406"
+        },
+        "plantuml": {
+          "sourceBytes": 5165798,
+          "compressedBytes": 1240642,
+          "sha256": "603900804307db58078cd48ba0bf15e79ee2b614a1b0f4278ed48301d2e8cd35"
+        },
+        "katex": {
+          "sourceBytes": 273210,
+          "compressedBytes": 63061,
+          "sha256": "93e0028631ad79eb1e6bf58885e18023f556c00e419ca3a74561b149407a1674"
+        }
+      }
+    },
+    "fixtureSha256": "3766f5b26fbcf0fba95ca9c036b5dc413a94cc4b9465a9cd3eb0ff1e53cd6f5b",
+    "macOSVisible": true,
+    "macOSVisibleCases": [
+      "D001",
+      "D002",
+      "D003",
+      "D004",
+      "D005",
+      "D006",
+      "D007",
+      "D008",
+      "D009",
+      "D010",
+      "D011",
+      "D012",
+      "D013",
+      "D014",
+      "D015",
+      "D016",
+      "D017",
+      "D018",
+      "D020",
+      "D021",
+      "D022",
+      "D023",
+      "D024",
+      "D025",
+      "D027",
+      "D028",
+      "D029",
+      "D030",
+      "D031",
+      "D032",
+      "D033",
+      "D034",
+      "D035",
+      "D036",
+      "D038",
+      "D039",
+      "D040",
+      "D041",
+      "D042",
+      "D043",
+      "D044",
+      "D045",
+      "D046",
+      "D047",
+      "D048",
+      "D049",
+      "D050",
+      "D051",
+      "D052",
+      "D053",
+      "D054",
+      "D055",
+      "D057",
+      "D059",
+      "D060",
+      "D063",
+      "D065",
+      "D075",
+      "D076",
+      "D077",
+      "D078",
+      "D079",
+      "D080",
+      "D090",
+      "D091",
+      "D092",
+      "D093",
+      "D100",
+      "D101",
+      "D102",
+      "D103",
+      "D104",
+      "D105",
+      "D106",
+      "D110",
+      "D111",
+      "D112",
+      "D113",
+      "D114",
+      "D115",
+      "D116",
+      "D117",
+      "D118",
+      "D119"
+    ],
+    "windowsVisibleCases": [
+      "D001",
+      "D002",
+      "D003",
+      "D004",
+      "D005",
+      "D006",
+      "D007",
+      "D008",
+      "D009",
+      "D010",
+      "D011",
+      "D012",
+      "D013",
+      "D014",
+      "D015",
+      "D016",
+      "D017",
+      "D018",
+      "D020",
+      "D021",
+      "D022",
+      "D023",
+      "D024",
+      "D025",
+      "D027",
+      "D028",
+      "D029",
+      "D030",
+      "D031",
+      "D032",
+      "D033",
+      "D034",
+      "D035",
+      "D036",
+      "D038",
+      "D039",
+      "D040",
+      "D041",
+      "D042",
+      "D043",
+      "D044",
+      "D045",
+      "D046",
+      "D047",
+      "D048",
+      "D049",
+      "D050",
+      "D051",
+      "D052",
+      "D053",
+      "D054",
+      "D055",
+      "D057",
+      "D059",
+      "D060",
+      "D063",
+      "D065",
+      "D075",
+      "D076",
+      "D077",
+      "D078",
+      "D079",
+      "D080",
+      "D090",
+      "D091",
+      "D092",
+      "D093",
+      "D100",
+      "D101",
+      "D102",
+      "D103",
+      "D104",
+      "D105",
+      "D106",
+      "D110",
+      "D111",
+      "D112",
+      "D113",
+      "D114",
+      "D115",
+      "D116",
+      "D117",
+      "D118",
+      "D119"
+    ],
+    "ciCommit": "6004cc843b2d79b94d6aa954b25a47c30ea53cfd",
+    "workflow": "https://github.com/stpork/mdvu/actions/runs/52397993099",
+    "ciReportSha256": {
+      "macOS": {
+        "catalogue": "0801fcb3d9b3c2998e22702aacbd23092aa38444aed976f5c35fba31377d6870",
+        "visible-before-zoom": "cc32b4fde2d4a23679a72ec6367f79cd5fee1f4ee1be8ffb8f24f878c28e639f"
+      },
+      "Windows": {
+        "catalogue": "ed1c5801c93cd824e7352a247dc0bb466e1c8b0d330d6ea45529a7a9f247042c",
+        "visible-before-zoom": "987f70a4236a78b6f9f98703c72a8fbf0ee8efcc9aed85057a127292162efeb5"
+      }
+    },
+    "note": "The released Universal app passed the local macOS catalogue check. Tag CI verified every diagram and both passes of the visibility check on macOS and Windows."
+  },
+  "macOS": {
+    "machine": "Apple M4 Pro · 24 GiB · macOS 27.3.1",
+    "binarySha256": "d585c2df6668f477f7615b7cd367ad736feecd84f6425f2cba403bd5a044f9c9",
+    "coreSha256": "a99dae46c83e7da8e8cb94faef1b79bafe03c42613005d73b15363d1ddd4e4c0",
+    "installedBytes": 6977397,
+    "measurements": {
+      "diagram": {
+        "cold": {
+          "document": "diagram-control.md",
+          "sourceSha256": "d537cc4ad3648c267450abad1e325aab712c1409781d2fd8d5cfdfc43660ea46",
+          "verifiedEof": true,
+          "steps": 2,
+          "viewport": [
+            819,
+            792
+          ],
+          "readyMs": 608.0,
+          "cacheBefore": 0,
+          "cacheAfter": 1,
+          "ramAt8sMiB": 100.394,
+          "ramAfterEofMiB": 95.972,
+          "peakMiB": 255.255
+        },
+        "warm": {
+          "document": "diagram-control.md",
+          "sourceSha256": "d537cc4ad3648c267450abad1e325aab712c1409781d2fd8d5cfdfc43660ea46",
+          "verifiedEof": true,
+          "steps": 2,
+          "viewport": [
+            819,
+            792
+          ],
+          "readyMs": 568.3,
+          "cacheBefore": 1,
+          "cacheAfter": 1,
+          "ramAt8sMiB": 89.019,
+          "ramAfterEofMiB": 84.582,
+          "peakMiB": 204.988
+        }
+      },
+      "light": {
+        "cold": {
+          "document": "common-test-light.md",
+          "sourceSha256": "ee007297552fa4a610332da70869687fa34c3a1f8cb0b36b00165168014dfde0",
+          "verifiedEof": true,
+          "steps": 70,
+          "viewport": [
+            819,
+            792
+          ],
+          "readyMs": 640.8,
+          "cacheBefore": 0,
+          "cacheAfter": 0,
+          "ramAt8sMiB": 127.957,
+          "ramAfterEofMiB": 158.786,
+          "peakMiB": 841.459
+        },
+        "warm": {
+          "document": "common-test-light.md",
+          "sourceSha256": "ee007297552fa4a610332da70869687fa34c3a1f8cb0b36b00165168014dfde0",
+          "verifiedEof": true,
+          "steps": 70,
+          "viewport": [
+            819,
+            792
+          ],
+          "readyMs": 539.5,
+          "cacheBefore": 0,
+          "cacheAfter": 0,
+          "ramAt8sMiB": 128.113,
+          "ramAfterEofMiB": 159.411,
+          "peakMiB": 870.115
+        }
+      },
+      "complete": {
+        "cold": {
+          "document": "test-complete.md",
+          "sourceSha256": "1758df456e7b9f3a1a0445d4f4c6ca9bd72ca6408dd0cb3a2d69e27cbcc662cd",
+          "verifiedEof": true,
+          "steps": 248,
+          "viewport": [
+            819,
+            792
+          ],
+          "readyMs": 526.7,
+          "cacheBefore": 0,
+          "cacheAfter": 93,
+          "ramAt8sMiB": 149.832,
+          "ramAfterEofMiB": 241.021,
+          "peakMiB": 1376.243
+        },
+        "warm": {
+          "document": "test-complete.md",
+          "sourceSha256": "1758df456e7b9f3a1a0445d4f4c6ca9bd72ca6408dd0cb3a2d69e27cbcc662cd",
+          "verifiedEof": true,
+          "steps": 261,
+          "viewport": [
+            819,
+            792
+          ],
+          "readyMs": 557.0,
+          "cacheBefore": 93,
+          "cacheAfter": 93,
+          "ramAt8sMiB": 167.91,
+          "ramAfterEofMiB": 254.177,
+          "peakMiB": 1070.195
+        }
+      },
+      "heavy": {
+        "cold": {
+          "document": "test-heavy.md",
+          "sourceSha256": "7c0543f86ca09f1f43d6e2fd4d92e5a36ebb1eeaf652dbb4a01bcc10a4276f74",
+          "verifiedEof": true,
+          "steps": 911,
+          "viewport": [
+            819,
+            792
+          ],
+          "readyMs": 578.8,
+          "cacheBefore": 0,
+          "cacheAfter": 311,
+          "ramAt8sMiB": 170.739,
+          "ramAfterEofMiB": 548.398,
+          "peakMiB": 1468.807
+        },
+        "warm": {
+          "document": "test-heavy.md",
+          "sourceSha256": "7c0543f86ca09f1f43d6e2fd4d92e5a36ebb1eeaf652dbb4a01bcc10a4276f74",
+          "verifiedEof": true,
+          "steps": 924,
+          "viewport": [
+            819,
+            792
+          ],
+          "readyMs": 957.0,
+          "cacheBefore": 311,
+          "cacheAfter": 311,
+          "ramAt8sMiB": 235.207,
+          "ramAfterEofMiB": 585.289,
+          "peakMiB": 1421.197
+        }
+      }
+    },
+    "mermaidTiming": {
+      "cold": {
+        "medianMs": 631.4,
+        "minMs": 590.7,
+        "maxMs": 652.9,
+        "samples": [
+          {
+            "readyMs": 608.0,
+            "cacheBefore": 0,
+            "cacheAfter": 1
+          },
+          {
+            "readyMs": 647.9,
+            "cacheBefore": 0,
+            "cacheAfter": 1
+          },
+          {
+            "readyMs": 606.2,
+            "cacheBefore": 0,
+            "cacheAfter": 1
+          },
+          {
+            "readyMs": 635.1,
+            "cacheBefore": 0,
+            "cacheAfter": 1
+          },
+          {
+            "readyMs": 637.4,
+            "cacheBefore": 0,
+            "cacheAfter": 1
+          },
+          {
+            "readyMs": 631.4,
+            "cacheBefore": 0,
+            "cacheAfter": 1
+          },
+          {
+            "readyMs": 629.4,
+            "cacheBefore": 0,
+            "cacheAfter": 1
+          },
+          {
+            "readyMs": 590.7,
+            "cacheBefore": 0,
+            "cacheAfter": 1
+          },
+          {
+            "readyMs": 631.7,
+            "cacheBefore": 0,
+            "cacheAfter": 1
+          },
+          {
+            "readyMs": 631.9,
+            "cacheBefore": 0,
+            "cacheAfter": 1
+          },
+          {
+            "readyMs": 652.9,
+            "cacheBefore": 0,
+            "cacheAfter": 1
+          },
+          {
+            "readyMs": 620.4,
+            "cacheBefore": 0,
+            "cacheAfter": 1
+          },
+          {
+            "readyMs": 614.7,
+            "cacheBefore": 0,
+            "cacheAfter": 1
+          },
+          {
+            "readyMs": 630.4,
+            "cacheBefore": 0,
+            "cacheAfter": 1
+          },
+          {
+            "readyMs": 637.1,
+            "cacheBefore": 0,
+            "cacheAfter": 1
+          }
+        ]
+      },
+      "warm": {
+        "medianMs": 544.0,
+        "minMs": 492.2,
+        "maxMs": 584.2,
+        "samples": [
+          {
+            "readyMs": 568.3,
+            "cacheBefore": 1,
+            "cacheAfter": 1
+          },
+          {
+            "readyMs": 550.9,
+            "cacheBefore": 1,
+            "cacheAfter": 1
+          },
+          {
+            "readyMs": 544.3,
+            "cacheBefore": 1,
+            "cacheAfter": 1
+          },
+          {
+            "readyMs": 568.8,
+            "cacheBefore": 1,
+            "cacheAfter": 1
+          },
+          {
+            "readyMs": 544.0,
+            "cacheBefore": 1,
+            "cacheAfter": 1
+          },
+          {
+            "readyMs": 492.2,
+            "cacheBefore": 1,
+            "cacheAfter": 1
+          },
+          {
+            "readyMs": 542.6,
+            "cacheBefore": 1,
+            "cacheAfter": 1
+          },
+          {
+            "readyMs": 541.3,
+            "cacheBefore": 1,
+            "cacheAfter": 1
+          },
+          {
+            "readyMs": 523.0,
+            "cacheBefore": 1,
+            "cacheAfter": 1
+          },
+          {
+            "readyMs": 563.2,
+            "cacheBefore": 1,
+            "cacheAfter": 1
+          },
+          {
+            "readyMs": 570.2,
+            "cacheBefore": 1,
+            "cacheAfter": 1
+          },
+          {
+            "readyMs": 543.9,
+            "cacheBefore": 1,
+            "cacheAfter": 1
+          },
+          {
+            "readyMs": 528.8,
+            "cacheBefore": 1,
+            "cacheAfter": 1
+          },
+          {
+            "readyMs": 584.2,
+            "cacheBefore": 1,
+            "cacheAfter": 1
+          },
+          {
+            "readyMs": 536.7,
+            "cacheBefore": 1,
+            "cacheAfter": 1
+          }
+        ]
+      }
+    },
+    "heavyTiming": {
+      "cold": {
+        "medianMs": 588.5,
+        "minMs": 578.8,
+        "maxMs": 601.3,
+        "samples": [
+          {
+            "readyMs": 578.8,
+            "cacheBefore": 0,
+            "cacheAfter": 311
+          },
+          {
+            "readyMs": 588.5,
+            "cacheBefore": 0,
+            "cacheAfter": 311
+          },
+          {
+            "readyMs": 601.3,
+            "cacheBefore": 0,
+            "cacheAfter": 311
+          }
+        ]
+      },
+      "warm": {
+        "medianMs": 788.4,
+        "minMs": 734.6,
+        "maxMs": 957.0,
+        "samples": [
+          {
+            "readyMs": 957.0,
+            "cacheBefore": 311,
+            "cacheAfter": 311
+          },
+          {
+            "readyMs": 734.6,
+            "cacheBefore": 311,
+            "cacheAfter": 311
+          },
+          {
+            "readyMs": 788.4,
+            "cacheBefore": 311,
+            "cacheAfter": 311
+          }
+        ]
+      }
+    }
+  },
+  "release": {
+    "version": "0.7.1",
+    "commit": "6004cc843b2d79b94d6aa954b25a47c30ea53cfd",
+    "packages": [
+      {
+        "name": "mdvu-0.7.1-macos.dmg",
+        "bytes": 4975714,
+        "sha256": "51d430424db020faee55f72413a02c38fca7aaaf6d8658296a3ba381242c7923"
+      },
+      {
+        "name": "mdvu-0.7.1-macos-arm64.zip",
+        "bytes": 3458680,
+        "sha256": "629e5d65939b87b8129caf60a88bc58a0971e7a692b34672c9e585233ac82e45"
+      },
+      {
+        "name": "mdvu-0.7.1-macos-universal.zip",
+        "bytes": 4495429,
+        "sha256": "691f7e86f29595a0e324b26124f84afa06880409e6f4a64645ef4c2d0d1f101c"
+      },
+      {
+        "name": "mdvu-0.7.1-macos-x86_64.zip",
+        "bytes": 3560403,
+        "sha256": "ea68515a86a043c3b2880b93557f94e94da4302a3cfe46e98ab2bedd7d8d6e70"
+      },
+      {
+        "name": "mdvu-0.7.1-windows-x86_64.msi",
+        "bytes": 4354048,
+        "sha256": "8d7e778f1a0688fa8237a6063d47b91846747ef886d472a6db703dae03d5c41b"
+      },
+      {
+        "name": "mdvu-0.7.1-windows-x86_64.zip",
+        "bytes": 3879089,
+        "sha256": "23f5106dee68511289e81e63514afd197a9baf663478f6796a7851ff2cd7692d"
+      }
+    ],
+    "manifest": "https://github.com/stpork/mdvu/releases/download/v0.7.1/release-manifest.json",
+    "macOSUniversalInstalledBytes": 6977397,
+    "macOSUniversalBinarySha256": "d585c2df6668f477f7615b7cd367ad736feecd84f6425f2cba403bd5a044f9c9"
+  },
+  "method": {
+    "timing": "Time from native process creation until text or both Mermaid node labels were visible in the WebKit viewport on two consecutive animation frames. This does not measure screen presentation. For each SVG cache state, Mermaid includes three initial starts and twelve measured starts from a second series alternating two release builds after one warm-up pair per build. Only 0.7.1 is included. Heavy has three starts per state. Light and Complete have one each.",
+    "cache": "Isolated SVG cache, empty on the cold run and reused on the warm run. The operating system file cache was not cleared.",
+    "memory": "First full pass per document and cache state, sampling physical footprint of the process and its macOS-attributed helpers including WebKit about every 200 ms. Incomplete samples excluded. Median at 7–8 seconds and 5–10 seconds after the final marker, maximum over the sampled pass.",
+    "scroll": "Steps of 79% of the viewport height with two animation frames between steps. Confirm the last marker and end position three times.",
+    "build": "Developer ID signed and notarized Universal application from the public 0.7.1 release ZIP. Package hashes were checked against its release manifest.",
+    "series": "All four documents were retested in the same session. CPU idle time exceeded 70% in four consecutive five-second intervals before the session. Previous runs under load are excluded."
+  }
+}
