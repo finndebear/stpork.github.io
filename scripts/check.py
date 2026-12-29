@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Static release checks for links, localization, metadata and page budgets."""
 from pathlib import Path
+from statistics import median
 from html.parser import HTMLParser
 from urllib.parse import urlsplit, unquote
 import hashlib
@@ -93,6 +94,44 @@ assert re.fullmatch(r'https://github\.com/stpork/mdvu/actions/runs/\d+', study['
 for platform in ('macOS', 'Windows'):
     for audit in ('catalogue', 'visible-before-zoom'):
         assert re.fullmatch('[a-f0-9]{64}', study['catalogue']['ciReportSha256'][platform][audit])
+
+mac, win = study['macOS'], study['windows']
+assert len(win['mermaidWarmMs']) == len(mac['mermaidTiming']['warm']['samples'])
+assert len(win['lightWarmRamMiB']) == 3
+assert min(win['mermaidWarmMs'] + win['lightWarmRamMiB']) > 0
+assert win['exeBytes'] > 0 and re.fullmatch('[a-f0-9]{64}', win['binarySha256'])
+assert win['package'] == f"mdvu-{study['version']}-windows-x86_64.zip"
+assert win['package'] in {p['name'] for p in study['release']['packages']}
+
+# The landing page uses its own two-platform run. The full performance study
+# and gallery retain the exact builds, source hashes and release they measured.
+landing_path = comparison['mdvuComparison']
+assert re.fullmatch(r'/mdvu/data/comparison-\d+\.\d+\.\d+\.json', landing_path)
+landing = json.loads((ROOT / landing_path.lstrip('/')).read_text())
+assert landing_path == f"/mdvu/data/comparison-{landing['releaseVersion']}.json"
+assert re.fullmatch('[0-9a-f]{40}', landing['commit'])
+assert re.fullmatch(r'https://github\.com/stpork/mdvu/actions/runs/\d+', landing['run'])
+assert landing['catalogueSha256'] == study['catalogue']['fixtureSha256']
+for key in ('light', 'diagram'):
+    assert landing['documents'][key] == study['macOS']['measurements'][key]['warm']['sourceSha256']
+landing_mac, landing_win = landing['macOS'], landing['windows']
+assert landing_mac['installedBytes'] > 0 and landing_win['exeBytes'] > 0
+for platform in (landing_mac, landing_win):
+    assert platform['catalogueCount'] == len(gallery_ids)
+    for digest in ('binarySha256', 'archiveSha256'):
+        assert re.fullmatch('[0-9a-f]{64}', platform[digest])
+    for phase in ('warm', 'cold'):
+        timing = platform['timing'][phase]
+        samples = timing['samplesMs']
+        assert len(samples) == 15 and min(samples) > 0
+        assert (timing['bestMs'], timing['medianMs'], timing['maxMs']) == (min(samples), median(samples), max(samples))
+assert len(landing_mac['ramWindowMiB']) >= 3 and min(landing_mac['ramWindowMiB']) > 0
+assert landing_mac['ramMiB'] == round(median(landing_mac['ramWindowMiB']), 3)
+assert len(landing_win['ramWindows']) == 3
+for window in landing_win['ramWindows']:
+    assert len(window['samplesMiB']) >= 3 and min(window['samplesMiB']) > 0
+    assert window['medianMiB'] == round(median(window['samplesMiB']), 3)
+assert landing_win['ramMiB'] == median(w['medianMiB'] for w in landing_win['ramWindows'])
 
 seo_titles = set()
 seo_descriptions = set()
@@ -228,19 +267,13 @@ for lang in ('en','ru'):
         assert all(tag != 'small' for tag, _ in Page(comparison_rows).tags)
         row = comparison_rows.split('</tr>', 1)[0]
         assert '<table class="landing-table" aria-describedby="platform-note">' in source
-        assert f'<th scope="row">MDVu {study["version"]}</th>' in row
-        mac, win = study['macOS'], study['windows']
-        assert len(win['mermaidWarmMs']) == len(mac['mermaidTiming']['warm']['samples'])
-        assert len(win['lightWarmRamMiB']) == 3
-        assert min(win['mermaidWarmMs'] + win['lightWarmRamMiB']) > 0
-        assert win['exeBytes'] > 0 and re.fullmatch('[a-f0-9]{64}', win['binarySha256'])
-        assert win['package'] == f"mdvu-{study['version']}-windows-x86_64.zip"
-        assert win['package'] in {p['name'] for p in study['release']['packages']}
-        count = study['catalogue']['count']
+        assert f'>MDVu {landing["releaseVersion"]}</th>' in row and landing['commit'][:7] in row
+        count = len(gallery_ids)
         unit = 's' if lang == 'en' else 'с'
-        values = [(f"{mac['installedBytes']/1048576:.2f}", f"{win['exeBytes']/1048576:.2f}"),
-                  (f"{mac['measurements']['light']['warm']['ramAt8sMiB']:.0f}", f"{sorted(win['lightWarmRamMiB'])[1]:.0f}"),
-                  (f"{mac['mermaidTiming']['warm']['minMs']/1000:.2f} {unit}", f"{min(win['mermaidWarmMs'])/1000:.2f} {unit}")]
+        values = [(f"{landing_mac['installedBytes']/1048576:.2f}", f"{landing_win['exeBytes']/1048576:.2f}"),
+                  (f"{landing_mac['ramMiB']:.0f}", f"{landing_win['ramMiB']:.0f}"),
+                  (f"{landing_mac['timing']['warm']['bestMs']/1000:.2f} {unit}",
+                   f"{landing_win['timing']['warm']['bestMs']/1000:.2f} {unit}")]
         assert row.endswith(f'<td>{count}/{count}</td>')
         assert comparison_rows.count('¹') == comparison_rows.count('class="win-result"') == len(values)
         assert re.findall(r'<td>([^<]*) <span class="win-result">\(([^<]+)¹\)</span></td>', row) == values

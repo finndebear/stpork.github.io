@@ -1,0 +1,178 @@
+{
+  "releaseVersion": "0.7.2",
+  "measuredVersion": "0.7.1",
+  "note": "CI build of the source shipped in 0.7.2. Only version metadata and the changelog changed after measurement. Sizes refer to the tested Universal app and x64 executable.",
+  "commit": "ef9e03576ff4c6a28b1ffe92f871e4f29be0949c",
+  "branch": "develop",
+  "date": "2026-12-29",
+  "run": "https://github.com/stpork/mdvu/actions/runs/52555166910",
+  "method": "New process, light theme, SVG and Input/Output labels visible in the viewport on two consecutive frames. A cold trial creates the SVG cache for its paired warm start. OS caches not cleared. One build per platform. 15 counted launches per cache state. The website reports the best warm result.",
+  "documents": {
+    "light": "ee007297552fa4a610332da70869687fa34c3a1f8cb0b36b00165168014dfde0",
+    "diagram": "d537cc4ad3648c267450abad1e325aab712c1409781d2fd8d5cfdfc43660ea46"
+  },
+  "catalogueSha256": "3766f5b26fbcf0fba95ca9c036b5dc413a94cc4b9465a9cd3eb0ff1e53cd6f5b",
+  "macOS": {
+    "installedBytes": 6993625,
+    "binarySha256": "1fb2f5cb2295c5003e40f8bb4f803939054057b6ee4f3fb6e6169bcf13d588ff",
+    "coreSha256": "6a2d908035b43a59463769690372e7b26f6712a817975e2cb9aeaa4c6a61f1ff",
+    "catalogueCount": 84,
+    "ramMiB": 125.004,
+    "ramWindowMiB": [
+      125.0038,
+      125.0038,
+      125.0038,
+      125.0038,
+      125.0038
+    ],
+    "ramMethod": "Median physical footprint of MDVu and its attributed helpers, sampled at 7–8 seconds in a warm Light run.",
+    "timing": {
+      "warm": {
+        "bestMs": 440.5,
+        "medianMs": 454.3,
+        "maxMs": 554.4,
+        "samplesMs": [
+          497.9,
+          461.3,
+          446.5,
+          459.7,
+          453.3,
+          445.0,
+          476.3,
+          440.5,
+          441.2,
+          496.8,
+          452.2,
+          454.3,
+          554.4,
+          472.8,
+          449.6
+        ]
+      },
+      "cold": {
+        "bestMs": 515.6,
+        "medianMs": 546.2,
+        "maxMs": 858.2,
+        "samplesMs": [
+          858.2,
+          643.5,
+          540.6,
+          531.8,
+          515.9,
+          562.1,
+          542.1,
+          546.2,
+          515.6,
+          567.9,
+          544.1,
+          560.6,
+          546.6,
+          616.2,
+          543.8
+        ]
+      }
+    },
+    "viewport": [
+      819,
+      792
+    ],
+    "package": "Universal macOS app, ad hoc signed CI build",
+    "machine": "Apple M4 Pro · 24 GiB · macOS 27.3.1",
+    "launchSeries": "3 counted pairs, then one excluded warm-up pair and 12 counted pairs. CPU idle above 70% in four consecutive five-second intervals before the session.",
+    "archiveSha256": "8f3f6c0d4e80a69a767d2723dd03f0eaae2b72631dc979993e9de3504f7d2554"
+  },
+  "windows": {
+    "exeBytes": 5340160,
+    "binarySha256": "e242ffaa2c1dd05a2e0500d85993c9bc0f4c16c6644b8f93b82d2155b3a04ca1",
+    "package": "Windows x64 portable EXE, CI build",
+    "machine": "Intel Core i7-7700K · Windows 10 build 19045 · WebView2",
+    "catalogueCount": 84,
+    "viewport": [
+      845,
+      742
+    ],
+    "webview": "Edg/155.0.0.0",
+    "timing": {
+      "warm": {
+        "bestMs": 404.44,
+        "medianMs": 450.06,
+        "maxMs": 466.61,
+        "samplesMs": [
+          408.92,
+          459.63,
+          459.69,
+          441.21,
+          454.17,
+          404.44,
+          440.69,
+          456.16,
+          463.98,
+          450.06,
+          441.33,
+          466.61,
+          443.37,
+          419.42,
+          451.03
+        ]
+      },
+      "cold": {
+        "bestMs": 816.82,
+        "medianMs": 859.52,
+        "maxMs": 1030.63,
+        "samplesMs": [
+          872.84,
+          847.69,
+          854.75,
+          888.74,
+          912.26,
+          1030.63,
+          833.15,
+          840.98,
+          892.43,
+          839.55,
+          878.15,
+          816.82,
+          857.69,
+          863.16,
+          859.52
+        ]
+      }
+    },
+    "ramMethod": "Median of three warm Light runs. Each uses the median private working set of MDVu and WebView2 at 7–8 seconds.",
+    "ramMiB": 87.859,
+    "ramWindows": [
+      {
+        "samplesMiB": [
+          87.875,
+          87.875,
+          87.875,
+          87.875,
+          87.875
+        ],
+        "medianMiB": 87.875
+      },
+      {
+        "samplesMiB": [
+          87.7617,
+          87.7617,
+          87.7617,
+          87.7617,
+          87.7617
+        ],
+        "medianMiB": 87.762
+      },
+      {
+        "samplesMiB": [
+          87.8594,
+          87.8594,
+          87.8594,
+          87.8594,
+          87.8594
+        ],
+        "medianMiB": 87.859
+      }
+    ],
+    "launchSeries": "One excluded warm-up pair and 15 counted pairs in a dedicated interactive desktop session.",
+    "archiveSha256": "832c95c9cd8547b114823aa429993720d5b2e4673950660d14c99ce5c2018cc7"
+  }
+}

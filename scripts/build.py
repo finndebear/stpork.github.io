@@ -2,7 +2,6 @@
 """Build both zero-dependency, fully rendered language versions."""
 from datetime import date
 from pathlib import Path
-from statistics import median
 import json
 import hashlib
 import re
@@ -26,6 +25,7 @@ RELEASE_DATA = json.loads((ROOT/'mdvu/data/release.json').read_text())
 DIAGRAMS = json.loads((ROOT/'mdvu/data/diagram-compatibility.json').read_text())
 GALLERY = json.loads((ROOT/'mdvu/data/diagram-gallery.json').read_text())
 COMPARISON = json.loads((ROOT/'mdvu/data/comparison.json').read_text())
+LANDING = json.loads((ROOT / COMPARISON['mdvuComparison'].lstrip('/')).read_text())
 STUDY_URL = COMPARISON['mdvuEvidence']
 STUDY = json.loads((ROOT / STUDY_URL.lstrip('/')).read_text())
 CURRENT = json.loads((ROOT/'mdvu/data/verification-2026-12-06.json').read_text())
@@ -83,25 +83,26 @@ def landing_comparison(lang):
                if r.get('selectedForComparison', data.get('complete', False)) and r['cacheState'] == 'warm'}
     home = '/mdvu/' + ('ru/' if lang == 'ru' else '')
 
-    def row(label, values):
-        return '<tr><th scope="row">'+escape(label)+'</th>'+''.join('<td>'+v+'</td>' for v in values)+'</tr>'
+    def row(label, values, title=''):
+        hint = f' title="{escape(title)}"' if title else ''
+        return f'<tr><th scope="row"{hint}>'+escape(label)+'</th>'+''.join('<td>'+v+'</td>' for v in values)+'</tr>'
 
     def pair(mac_value, win_value):
         return f'{mac_value} <span class="win-result">({win_value}¹)</span>'
 
-    warm_runs = len(STUDY['macOS']['mermaidTiming']['warm']['samples'])
+    warm_runs = len(LANDING['macOS']['timing']['warm']['samplesMs'])
     headings = [t('Application', 'Приложение'), '<span title="'+t('Installed Mac app or Windows EXE, excluding the system browser and user profiles', 'Приложение Mac или EXE для Windows без системного браузерного движка и профилей')+'">'+t('Size · MiB', 'Размер · MiB')+'</span>', '<span title="'+t('MDVu and its helpers on Light. Physical footprint on Mac, private working set on Windows.', 'MDVu и его вспомогательные процессы на Light. На Mac — physical footprint, на Windows — private working set.')+'">RAM · MiB</span>',
                 '<span title="'+t(f'Warm start to a visible two-node Mermaid diagram. MDVu uses the fastest of {warm_runs} starts with a cached SVG in WebKit on Mac and WebView2 on Windows.', f'Тёплый запуск до появления схемы Mermaid из двух узлов. Для MDVu взят лучший из {warm_runs} запусков с SVG из кеша в WebKit на Mac и WebView2 на Windows.')+'">'+t('First diagram', 'Первая диаграмма')+'</span>', '<a href="'+home+'diagrams/">'+t('Diagrams', 'Диаграммы')+' ↗</a>']
-    mac = STUDY['macOS']
-    win = STUDY['windows']
-    count = STUDY['catalogue']['count']
+    mac, win = LANDING['macOS'], LANDING['windows']
+    count = mac['catalogueCount']
     seconds = t('s', 'с')
-    rows = [row('MDVu '+STUDY['version'], [
+    revision = LANDING['commit'][:7]
+    rows = [row('MDVu '+LANDING['releaseVersion'], [
         pair(f"{mac['installedBytes']/1048576:.2f}", f"{win['exeBytes']/1048576:.2f}"),
-        pair(f"{mac['measurements']['light']['warm']['ramAt8sMiB']:.0f}", f"{median(win['lightWarmRamMiB']):.0f}"),
-        pair(f"{mac['mermaidTiming']['warm']['minMs']/1000:.2f} {seconds}", f"{min(win['mermaidWarmMs'])/1000:.2f} {seconds}"),
-        f"{len(STUDY['catalogue']['macOSVisibleCases'])}/{count}"
-    ])]
+        pair(f"{mac['ramMiB']:.0f}", f"{win['ramMiB']:.0f}"),
+        pair(f"{mac['timing']['warm']['bestMs']/1000:.2f} {seconds}", f"{win['timing']['warm']['bestMs']/1000:.2f} {seconds}"),
+        f"{count}/{count}"
+    ], t(f'Measured on pre-release build {revision}', f'Измерено на предрелизной сборке {revision}'))]
     for app in data['apps']:
         name = app['name']
         if name == 'MDVu':
