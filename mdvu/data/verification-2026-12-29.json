@@ -638,5 +638,33 @@
     "scroll": "Steps of 79% of the viewport height with two animation frames between steps. Confirm the last marker and end position three times.",
     "build": "Developer ID signed and notarized Universal application from the public 0.7.1 release ZIP. Package hashes were checked against its release manifest.",
     "series": "All four documents were retested in the same session. CPU idle time exceeded 70% in four consecutive five-second intervals before the session. Previous runs under load are excluded."
+  },
+  "windows": {
+    "exeBytes": 5338624,
+    "binarySha256": "cc69dc7573920df55ce088be8b124bf9587f180053c0ad7cb4560c29e9e95094",
+    "package": "mdvu-0.7.1-windows-x86_64.zip",
+    "lightWarmRamMiB": [
+      87.133,
+      86.328,
+      86.312
+    ],
+    "mermaidWarmMs": [
+      455.78,
+      418.05,
+      467.36,
+      445.57,
+      494.98,
+      470.83,
+      470.79,
+      478.77,
+      458.42,
+      453.44,
+      444.28,
+      488.47,
+      423.2,
+      474.43,
+      439.18
+    ],
+    "method": "Windows 10 x64, WebView2. Same Light and two-node Mermaid inputs as on macOS. RAM is the median private working set of MDVu and its WebView2 processes at 7–8 s, sampled every 200 ms. Each timed launch used a new process and a cached SVG. Both node labels had to be visible for two consecutive frames."
   }
 }

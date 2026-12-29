@@ -2,6 +2,7 @@
 """Build both zero-dependency, fully rendered language versions."""
 from datetime import date
 from pathlib import Path
+from statistics import median
 import json
 import hashlib
 import re
@@ -82,17 +83,27 @@ def landing_comparison(lang):
                if r.get('selectedForComparison', data.get('complete', False)) and r['cacheState'] == 'warm'}
     home = '/mdvu/' + ('ru/' if lang == 'ru' else '')
 
-    def row(label, values):
-        return '<tr><th scope="row">'+escape(label)+'</th>'+''.join('<td>'+v+'</td>' for v in values)+'</tr>'
+    def row(label, values, *, windows=False):
+        marker = '<sup aria-hidden="true">*</sup>' if windows else ''
+        note = ' aria-describedby="platform-note"' if windows else ''
+        return f'<tr><th scope="row"{note}>{escape(label)}{marker}</th>'+''.join('<td>'+v+'</td>' for v in values)+'</tr>'
+
+    def pair(mac_value, win_value):
+        return f'{mac_value} <span class="win-result">({win_value})</span>'
 
     warm_runs = len(STUDY['macOS']['mermaidTiming']['warm']['samples'])
-    headings = [t('Application', 'Приложение'), '<span title="'+t('Installed Universal app; excludes system browser runtime and user profiles', 'Установленное Universal-приложение; без системного браузерного движка и профилей')+'">'+t('Size · MiB', 'Размер · MiB')+'</span>', '<span title="'+t('Application memory in MiB; recorded sources in comparison data', 'Память приложения в MiB; источники сохранены в данных сравнения')+'">RAM · MiB</span>',
-                '<span title="'+t(f'Warm start to a visible two-node Mermaid diagram. MDVu uses the fastest of {warm_runs} starts in WebKit with a cached SVG.', f'Тёплый запуск до появления схемы Mermaid из двух узлов. Для MDVu взят лучший из {warm_runs} запусков в WebKit с SVG из кеша.')+'">'+t('First diagram', 'Первая диаграмма')+'</span>', '<a href="'+home+'diagrams/">'+t('Diagrams', 'Диаграммы')+' ↗</a>']
+    headings = [t('Application', 'Приложение'), '<span title="'+t('Installed Mac app or Windows EXE, excluding the system browser and user profiles', 'Приложение Mac или EXE для Windows без системного браузерного движка и профилей')+'">'+t('Size · MiB', 'Размер · MiB')+'</span>', '<span title="'+t('MDVu and its helpers on Light. Physical footprint on Mac, private working set on Windows.', 'MDVu и его вспомогательные процессы на Light. На Mac — physical footprint, на Windows — private working set.')+'">RAM · MiB</span>',
+                '<span title="'+t(f'Warm start to a visible two-node Mermaid diagram. MDVu uses the fastest of {warm_runs} starts with a cached SVG in WebKit on Mac and WebView2 on Windows.', f'Тёплый запуск до появления схемы Mermaid из двух узлов. Для MDVu взят лучший из {warm_runs} запусков с SVG из кеша в WebKit на Mac и WebView2 на Windows.')+'">'+t('First diagram', 'Первая диаграмма')+'</span>', '<a href="'+home+'diagrams/">'+t('Diagrams', 'Диаграммы')+' ↗</a>']
     mac = STUDY['macOS']
+    win = STUDY['windows']
     count = STUDY['catalogue']['count']
+    seconds = t('s', 'с')
     rows = [row('MDVu '+STUDY['version'], [
-        f"{mac['installedBytes']/1048576:.2f}", f"{mac['measurements']['light']['warm']['ramAt8sMiB']:.0f}",
-        f"{mac['mermaidTiming']['warm']['minMs']/1000:.2f} "+t('s', 'с'), f'{count}/{count}'])]
+        pair(f"{mac['installedBytes']/1048576:.2f}", f"{win['exeBytes']/1048576:.2f}"),
+        pair(f"{mac['measurements']['light']['warm']['ramAt8sMiB']:.0f}", f"{median(win['lightWarmRamMiB']):.0f}"),
+        pair(f"{mac['mermaidTiming']['warm']['minMs']/1000:.2f} {seconds}", f"{min(win['mermaidWarmMs'])/1000:.2f} {seconds}"),
+        pair(f"{len(STUDY['catalogue']['macOSVisibleCases'])}/{count}", f"{len(STUDY['catalogue']['windowsVisibleCases'])}/{count}")
+    ], windows=True)]
     for app in data['apps']:
         name = app['name']
         if name == 'MDVu':
@@ -111,9 +122,9 @@ def landing_comparison(lang):
             '<h2 id="comparison-title">'+t('Comparison', 'Сравнение')+'</h2>'
             '<div class="table-scroll" tabindex="0" role="region" aria-label="'+t('Application comparison', 'Сравнение приложений')+'">'
             '<table class="landing-table"><thead><tr>'+''.join('<th scope="col"><strong>'+h+'</strong></th>' for h in headings)+'</tr></thead><tbody>'+''.join(rows)+'</tbody></table></div>'
-            '<p class="comparison-note">'+t(
-                'Measured on a Mac.',
-                'Измерено на Mac.')+'</p>'
+            '<p class="comparison-note" id="platform-note">* '+t(
+                'Measured on a Mac. Windows results are in parentheses.',
+                'Измерено на Mac. В скобках — результаты для Windows.')+'</p>'
             '</section>')
 
 

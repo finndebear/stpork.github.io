@@ -221,18 +221,29 @@ for lang in ('en','ru'):
                 assert source.count('href="'+release['packages'][package]['url']+'" download') == 2
         assert 'id="comparison"' in source and 'class="landing-table"' in source
         comparison_rows = source.split('class="landing-table"', 1)[1].split('<tbody>', 1)[1].split('</tbody>', 1)[0]
-        assert ('Measured on a Mac.' if lang == 'en' else 'Измерено на Mac.') in source
+        note = ('Measured on a Mac. Windows results are in parentheses.' if lang == 'en'
+                else 'Измерено на Mac. В скобках — результаты для Windows.')
+        assert f'id="platform-note">* {note}</p>' in source
         assert study_url not in page.links
         assert all(tag != 'small' for tag, _ in Page(comparison_rows).tags)
         row = comparison_rows.split('</tr>', 1)[0]
-        assert comparison_rows.count('<th scope="row">MDVu ') == 1
-        assert f'<th scope="row">MDVu {study["version"]}</th>' in row
-        mac = study['macOS']
+        assert comparison_rows.count('aria-describedby="platform-note"') == 1
+        assert f'aria-describedby="platform-note">MDVu {study["version"]}<sup aria-hidden="true">*</sup></th>' in row
+        mac, win = study['macOS'], study['windows']
+        assert len(win['mermaidWarmMs']) == len(mac['mermaidTiming']['warm']['samples'])
+        assert len(win['lightWarmRamMiB']) == 3
+        assert min(win['mermaidWarmMs'] + win['lightWarmRamMiB']) > 0
+        assert win['exeBytes'] > 0 and re.fullmatch('[a-f0-9]{64}', win['binarySha256'])
+        assert win['package'] == f"mdvu-{study['version']}-windows-x86_64.zip"
+        assert win['package'] in {p['name'] for p in study['release']['packages']}
         count = study['catalogue']['count']
-        values = [f"{mac['installedBytes']/1048576:.2f}", f"{mac['measurements']['light']['warm']['ramAt8sMiB']:.0f}",
-                  f"{mac['mermaidTiming']['warm']['minMs']/1000:.2f} "+('s' if lang=='en' else 'с'),
-                  f"{count}/{count}"]
-        assert re.findall(r'<td>([^<]*)</td>', row) == values
+        unit = 's' if lang == 'en' else 'с'
+        values = [(f"{mac['installedBytes']/1048576:.2f}", f"{win['exeBytes']/1048576:.2f}"),
+                  (f"{mac['measurements']['light']['warm']['ramAt8sMiB']:.0f}", f"{sorted(win['lightWarmRamMiB'])[1]:.0f}"),
+                  (f"{mac['mermaidTiming']['warm']['minMs']/1000:.2f} {unit}", f"{min(win['mermaidWarmMs'])/1000:.2f} {unit}"),
+                  (f"{count}/{count}", f"{count}/{count}")]
+        assert comparison_rows.count('class="win-result"') == 4
+        assert re.findall(r'<td>([^<]*) <span class="win-result">\(([^<]+)\)</span></td>', row) == values
         assert source.split('class="landing-table"', 1)[1].split('</thead>', 1)[0].count('<strong>') == 5
         assert source.index('id="comparison"') < source.index('id="why"')
         assert all(p.get('displayName', p['name']) in source for p in comparison['products'])

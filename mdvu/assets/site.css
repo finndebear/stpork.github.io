@@ -95,12 +95,15 @@
 .landing-comparison .comparison-note a,.macos-first-launch a{text-decoration:underline;text-underline-offset:3px}
 :is(.split-heading,.download-layout,.faq-section) h2,html[lang=ru] :is(.split-heading,.download-layout,.faq-section) h2{font-size:clamp(25px,2.7vw,34px);letter-spacing:-.9px}
 .landing-table{font-variant-numeric:tabular-nums}
+.landing-table .win-result{font-weight:500}
+@media(max-width:600px){.landing-table .win-result{display:block}}
 .landing-table{min-width:475px;font-size:13px}.landing-table :is(th,td){padding:9px 16px;white-space:nowrap}.landing-table thead th{height:40px;font-size:12px}.landing-table thead strong{font-weight:700}.landing-table tbody th{min-width:115px;font-size:13px}.landing-table :is(th,td):nth-child(2){background:transparent;color:inherit;font-weight:inherit}.landing-table tbody tr:first-child>*{background:var(--tint);color:var(--tint-text);font-weight:700}.landing-table thead a{color:var(--blue);text-decoration:underline;text-underline-offset:3px}
 @media(max-width:760px){.landing-table{min-width:0;font-size:12px}.landing-table :is(th,td){padding:9px 5px}.landing-table thead th{white-space:normal;line-height:1.35;font-size:11px}.landing-table tbody th{min-width:0;font-size:12px}.landing-comparison .table-scroll{margin-right:0;border-radius:8px}}
 
 @media(max-width:760px){.landing-table thead th:last-child a{white-space:nowrap}}
-@media(max-width:370px){.landing-table :is(th,td){padding-inline:3px}.landing-table thead th{font-size:10px}.landing-table tbody th{font-size:11px}}
-@media(max-width:340px){.landing-table :is(th,td){padding-inline:2px}.landing-table thead th:last-child a{white-space:normal}}
+@media(max-width:390px){.landing-table :is(th,td){padding-inline:3px}}
+@media(max-width:370px){.landing-table thead th{font-size:10px}.landing-table tbody th{font-size:11px}}
+@media(max-width:355px){.landing-table :is(th,td){padding-inline:2px}.landing-table thead th:last-child a{white-space:normal}}
 
 /* Format families complement the rendering examples. */
 .demo-tabs{flex-wrap:wrap}.feature-group{margin-top:17px}.feature-group>h3{font-size:17px;letter-spacing:-.3px}.feature-group .dialects{margin-top:10px}.feature-group h4 a{color:var(--ink)}.feature-group h4 a:hover{color:var(--blue)}.diagram-demo .source-pane pre{max-height:290px;overflow:auto;margin-bottom:0}.diagram-demo .render-pane{background:#fff;justify-content:center}.diagram-demo img{width:100%;height:auto;max-height:300px;object-fit:contain}.diagram-card{scroll-margin-top:90px}
