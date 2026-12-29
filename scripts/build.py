@@ -83,10 +83,8 @@ def landing_comparison(lang):
                if r.get('selectedForComparison', data.get('complete', False)) and r['cacheState'] == 'warm'}
     home = '/mdvu/' + ('ru/' if lang == 'ru' else '')
 
-    def row(label, values, *, windows=False):
-        marker = '<sup aria-hidden="true">*</sup>' if windows else ''
-        note = ' aria-describedby="platform-note"' if windows else ''
-        return f'<tr><th scope="row"{note}>{escape(label)}{marker}</th>'+''.join('<td>'+v+'</td>' for v in values)+'</tr>'
+    def row(label, values):
+        return '<tr><th scope="row">'+escape(label)+'</th>'+''.join('<td>'+v+'</td>' for v in values)+'</tr>'
 
     def pair(mac_value, win_value):
         return f'{mac_value} <span class="win-result">({win_value})</span>'
@@ -99,11 +97,11 @@ def landing_comparison(lang):
     count = STUDY['catalogue']['count']
     seconds = t('s', 'с')
     rows = [row('MDVu '+STUDY['version'], [
-        pair(f"{mac['installedBytes']/1048576:.2f}", f"{win['exeBytes']/1048576:.2f}"),
+        pair(f"{mac['installedBytes']/1048576:.2f}", f"{win['exeBytes']/1048576:.2f}¹"),
         pair(f"{mac['measurements']['light']['warm']['ramAt8sMiB']:.0f}", f"{median(win['lightWarmRamMiB']):.0f}"),
         pair(f"{mac['mermaidTiming']['warm']['minMs']/1000:.2f} {seconds}", f"{min(win['mermaidWarmMs'])/1000:.2f} {seconds}"),
         pair(f"{len(STUDY['catalogue']['macOSVisibleCases'])}/{count}", f"{len(STUDY['catalogue']['windowsVisibleCases'])}/{count}")
-    ], windows=True)]
+    ])]
     for app in data['apps']:
         name = app['name']
         if name == 'MDVu':
@@ -121,8 +119,8 @@ def landing_comparison(lang):
     return ('<section class="landing-comparison" id="comparison" aria-labelledby="comparison-title">'
             '<h2 id="comparison-title">'+t('Comparison', 'Сравнение')+'</h2>'
             '<div class="table-scroll" tabindex="0" role="region" aria-label="'+t('Application comparison', 'Сравнение приложений')+'">'
-            '<table class="landing-table"><thead><tr>'+''.join('<th scope="col"><strong>'+h+'</strong></th>' for h in headings)+'</tr></thead><tbody>'+''.join(rows)+'</tbody></table></div>'
-            '<p class="comparison-note" id="platform-note">* '+t(
+            '<table class="landing-table" aria-describedby="platform-note"><thead><tr>'+''.join('<th scope="col"><strong>'+h+'</strong></th>' for h in headings)+'</tr></thead><tbody>'+''.join(rows)+'</tbody></table></div>'
+            '<p class="comparison-note" id="platform-note">¹ '+t(
                 'Measured on a Mac. Windows results are in parentheses.',
                 'Измерено на Mac. В скобках — результаты для Windows.')+'</p>'
             '</section>')
