@@ -100,7 +100,7 @@ def landing_comparison(lang):
         pair(f"{mac['installedBytes']/1048576:.2f}", f"{win['exeBytes']/1048576:.2f}"),
         pair(f"{mac['measurements']['light']['warm']['ramAt8sMiB']:.0f}", f"{median(win['lightWarmRamMiB']):.0f}"),
         pair(f"{mac['mermaidTiming']['warm']['minMs']/1000:.2f} {seconds}", f"{min(win['mermaidWarmMs'])/1000:.2f} {seconds}"),
-        pair(f"{len(STUDY['catalogue']['macOSVisibleCases'])}/{count}", f"{len(STUDY['catalogue']['windowsVisibleCases'])}/{count}")
+        f"{len(STUDY['catalogue']['macOSVisibleCases'])}/{count}"
     ])]
     for app in data['apps']:
         name = app['name']

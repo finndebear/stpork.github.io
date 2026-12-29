@@ -240,8 +240,8 @@ for lang in ('en','ru'):
         unit = 's' if lang == 'en' else 'с'
         values = [(f"{mac['installedBytes']/1048576:.2f}", f"{win['exeBytes']/1048576:.2f}"),
                   (f"{mac['measurements']['light']['warm']['ramAt8sMiB']:.0f}", f"{sorted(win['lightWarmRamMiB'])[1]:.0f}"),
-                  (f"{mac['mermaidTiming']['warm']['minMs']/1000:.2f} {unit}", f"{min(win['mermaidWarmMs'])/1000:.2f} {unit}"),
-                  (f"{count}/{count}", f"{count}/{count}")]
+                  (f"{mac['mermaidTiming']['warm']['minMs']/1000:.2f} {unit}", f"{min(win['mermaidWarmMs'])/1000:.2f} {unit}")]
+        assert row.endswith(f'<td>{count}/{count}</td>')
         assert comparison_rows.count('¹') == comparison_rows.count('class="win-result"') == len(values)
         assert re.findall(r'<td>([^<]*) <span class="win-result">\(([^<]+)¹\)</span></td>', row) == values
         assert source.split('class="landing-table"', 1)[1].split('</thead>', 1)[0].count('<strong>') == 5
