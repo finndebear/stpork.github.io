@@ -221,6 +221,7 @@ for lang in ('en','ru'):
                 assert source.count('href="'+release['packages'][package]['url']+'" download') == 2
         assert 'id="comparison"' in source and 'class="landing-table"' in source
         comparison_rows = source.split('class="landing-table"', 1)[1].split('<tbody>', 1)[1].split('</tbody>', 1)[0]
+        assert ('Measured on a Mac.' if lang == 'en' else 'Измерено на Mac.') in source
         assert study_url not in page.links
         assert all(tag != 'small' for tag, _ in Page(comparison_rows).tags)
         row = comparison_rows.split('</tr>', 1)[0]

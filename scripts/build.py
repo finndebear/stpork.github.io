@@ -112,8 +112,8 @@ def landing_comparison(lang):
             '<div class="table-scroll" tabindex="0" role="region" aria-label="'+t('Application comparison', 'Сравнение приложений')+'">'
             '<table class="landing-table"><thead><tr>'+''.join('<th scope="col"><strong>'+h+'</strong></th>' for h in headings)+'</tr></thead><tbody>'+''.join(rows)+'</tbody></table></div>'
             '<p class="comparison-note">'+t(
-                'RAM was measured on the Light document.',
-                'Память измерена на документе Light.')+'</p>'
+                'Measured on a Mac.',
+                'Измерено на Mac.')+'</p>'
             '</section>')
 
 
