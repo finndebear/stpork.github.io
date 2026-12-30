@@ -1,12 +1,19 @@
 # MDVu website
 
-The product website for [MDVu](https://github.com/stpork/mdvu), hosted at **https://stpork.github.io/mdvu/**.
+[MDVu](https://stpork.github.io/mdvu/) · [Diagram gallery](https://stpork.github.io/mdvu/diagrams/) · [Performance measurements](https://stpork.github.io/mdvu/performance/) · [Application source](https://github.com/stpork/mdvu)
+
+This repository builds the English and Russian pages for the MDVu Markdown viewer. The [download manifest](mdvu/data/release.json) pins **MDVu 0.7.2**. The gallery and benchmark tables use the versions that produced their evidence.
+
+| Task | Edit or inspect |
+| --- | --- |
+| Change a page or translation | [Page generator](scripts/build.py), [styles](mdvu/assets/site.css) and [browser behavior](mdvu/assets/site.js) |
+| Check a download or update the release | [Package manifest](mdvu/data/release.json) and [release procedure](#downloads-and-release-scope) |
+| Refresh diagrams or comparisons | [Evidence and synchronization](#comparison-evidence-and-synchronization) |
+| Diagnose a failed deployment | [Pages workflow](.github/workflows/pages.yml) and [site checks](scripts/check.py) |
 
 ## Develop
 
-See the [checkout guide](AGENTS.md) for the edit, verification and review workflow.
-
-Static HTML and CSS, with small progressive-enhancement scripts. Python 3 builds the pages; Node.js checks browser scripts. No npm dependencies, framework, runtime API calls or external fonts. Every public page includes the Google tag `G-HHVQNXLXCP` for website analytics, once immediately after `<head>`.
+Python 3 builds the site from committed files. Node.js runs the script and theme checks. Only the optional browser checks require Playwright. Run these commands at the repository root, then open [the local site](http://127.0.0.1:8765/mdvu/).
 
 ```sh
 python3 -m unittest discover -s scripts -p 'test_*.py'
@@ -18,7 +25,7 @@ node scripts/check-theme.cjs
 python3 -m http.server 8765 --bind 127.0.0.1
 ```
 
-Edit content in `scripts/build.py`, styles in `mdvu/assets/site.css` and interactions in `mdvu/assets/site.js`. Review and commit changes to the six generated pages, the 404 page and the redirects after rebuilding. CI checks deterministic output for every generated route before resolving current release assets and rebuilding for deployment.
+Edit content in `scripts/build.py`, styles in `mdvu/assets/site.css` and interactions in `mdvu/assets/site.js`. Review the six generated MDVu pages, the 404 page and the redirects alongside the sources after rebuilding. CI checks deterministic output for every generated route before resolving current release assets and rebuilding for deployment.
 
 ## Browser checks
 
@@ -32,29 +39,49 @@ NODE_PATH="$PWD/.qa/node_modules" node scripts/check-gallery.cjs http://127.0.0.
 
 ## Pages and search
 
-The landing page has the app screenshot, Comparison table, overview, Features, installation and FAQ. The menu contains only **Overview, Features, Diagrams**. Features opens with ArchiMate under Architecture, followed by Classes, Flowcharts, Sequence, Math and Callouts tabs, followed by a More… link to the diagram gallery, then the six supported diagram families and Markdown dialects. Diagram examples reuse static SVGs from the verified catalogue; no rendering engine is loaded by the website.
+| Route | Content |
+| --- | --- |
+| `/mdvu/` | Downloads, screenshots, comparison, feature examples, installation and FAQ |
+| `/mdvu/diagrams/` | Verified diagrams with copyable Markdown and local SVG previews |
+| `/mdvu/performance/` | Cold and warm starts, memory results and measurement methods |
 
-`/mdvu/diagrams/` contains the current verified examples, each with its Markdown source and an SVG exported from MDVu. The published SVGs include browser-specific fixes for viewport sizing, label rendering and readability. The gallery manifest records hashes for the original exports and the published files. A visible corner control enlarges every rendered diagram on the landing page or gallery, and the app screenshot. Math and Callouts use the same dialog with a scaled copy of their rendered content. It preserves aspect ratio within both viewport dimensions, closes with Escape/×/backdrop, and restores keyboard focus and scrolling. `/mdvu/performance/` holds detailed cold/warm results and methodology. Russian equivalents live under `/mdvu/ru/`. Performance and Russian pages are available by direct URL and have no entry in the public navigation or English language switcher. All six canonical pages permit indexing and are listed in the sitemap, as requested.
+Russian equivalents use the prefix `/mdvu/ru/`. The sitemap covers all six canonical pages. The public menu links to Overview, Features and Diagrams. Performance and Russian pages are also accessible by direct URL.
 
-Every page has a distinct title/description, canonical URL, Open Graph/Twitter metadata and SoftwareApplication/WebPage structured data. Search copy uses Markdown viewer, MD viewer and MD file viewer in context. Fast/compact wording describes the product design; no universal fastest-app or memory claim is inferred from a single observation. Keep root redirects and Google verification intact. Submit **https://stpork.github.io/sitemap.xml** in Search Console after publishing.
+The gallery serves pre-rendered SVGs. A shared preview dialog handles diagrams, the app screenshot, math and callouts. Check that Escape, the close control and a backdrop click all restore keyboard focus and scrolling. Keep the original and published SVG hashes distinct when fixing browser-specific rendering.
 
-The legacy STPlayer entry point `/stplayer/` redirects to `https://finndebear.github.io/stplayer/`, and `/stplayer-releases/` redirects to `https://finndebear.github.io/stplayer/latest/`. Both redirects are unconditional and use `location.replace`, discarding query strings and fragments. Both pages also include an immediate HTML refresh and a direct link for browsers without JavaScript. Generate them with `scripts/build.py`; the Pages workflow includes both directories in its public artifact. They are served by this public user site while the original STPlayer repositories remain private.
+[The site checks](scripts/check.py) validate canonical URLs, language pairs, titles, descriptions, social metadata, structured data and the Google tag. Keep the existing verification and redirect files. The sitemap is available at [sitemap.xml](https://stpork.github.io/sitemap.xml).
 
-The site follows system light/dark mode and supports a persistent manual override. Tabs, clipboard copy and a shared screenshot/SVG preview are progressive enhancements; content remains available without JavaScript. `scripts/check-theme.cjs` checks storage and system-change behavior. The share card is 1120×630, generated from `scripts/social.html`; icons and app screenshots originate from the application repo.
+### Redirects and fallbacks
+
+| Legacy route | Destination |
+| --- | --- |
+| `/stplayer/` | [STPlayer home](https://finndebear.github.io/stplayer/) |
+| `/stplayer-releases/` | [STPlayer downloads](https://finndebear.github.io/stplayer/latest/) |
+
+The redirects discard old query strings and fragments. They use `location.replace` with HTML refresh and a direct link as fallbacks. Generate them with the same builder as the MDVu pages. Both directories must be present in the Pages artifact.
+
+The site follows the system theme unless the visitor selects an override. The [theme check](scripts/check-theme.cjs) covers persistence, system changes and blocked storage. The [share card source](scripts/social.html) produces the 1120 × 630 preview. App icons and screenshots come from the app repository.
 
 ## Downloads and release scope
 
-The hero and installation section each provide **macOS · DMG** and **Windows · MSI** buttons. **Other versions · portable ZIPs** links to GitHub Releases. Both installer links come from verified public release assets. The browser's operating system selects the highlighted download and the matching screenshot tab; choosing another screenshot tab switches the highlight too.
+The landing page offers the universal Mac DMG and x64 Windows MSI. The highlighted download follows the detected platform and the selected screenshot tab. Portable packages link to GitHub Releases. Installer URLs, release notes and structured data use the same tagged snapshot.
 
-Download buttons, release notes and structured data use tagged URLs from `mdvu/data/release.json`. The site keeps serving the version shown on the page until a new snapshot passes validation. GitHub also hosts stable-name copies for clients that explicitly follow the latest release.
+1. For a published app release, use `python3 scripts/update-release.py` to refresh [release.json](mdvu/data/release.json) from GitHub. From 0.5.0 onward the script requires six packages. From 0.5.1 it also compares stable aliases with versioned assets and records sizes and SHA-256 digests.
+2. Run `python3 scripts/build.py` and `python3 scripts/check.py`. Check the package filenames and digests before accepting a new snapshot. Keep benchmark build IDs independent.
+3. Pull requests and pushes to `develop` validate the committed data. Deployment requires `main` on `stpork/stpork.github.io` and GitHub Actions as the Pages source. A push to `main` refreshes the release data. A manual run on `main` does so by default.
 
-Refresh the snapshot with `python3 scripts/update-release.py` and regenerate the site. From 0.5.0 the script requires all six packages (macOS DMG, ARM/Universal/Intel ZIPs, Windows x64 MSI and ZIP). From 0.5.1 it verifies the stable copies against the originals and records each original's byte size and SHA-256 digest. Measurements retain their own test-build identities.
-
-Pull requests and `develop` pushes verify the committed snapshot without calling the release API or deploying. Only a `main` push or a manual **Deploy MDVu website** run on `main` can publish. Both refresh release data by default. The application publish helper dispatches the workflow after release. For a manual tag, dispatch it after publication. If the API is unavailable or the latest release fails validation, verify the committed snapshot and disable **refresh_release** on a manual run to publish that snapshot. Use GitHub Actions as the Pages source.
+The application's release helper requests a website deployment after publishing packages. If the release API is unavailable, an authorized maintainer can deploy the previously verified snapshot by disabling **refresh_release** in the manual workflow.
 
 ## Comparison evidence and synchronization
 
-The MDVu row pairs Mac and Windows results for installed size (Universal app or x64 EXE), warm Light memory, fastest warm Mermaid start and diagram count. Windows figures in parentheses use the median of three private working set measurements and the best of 15 WebView2 starts. Mac memory uses physical footprint. In `comparison.json`, `mdvuComparison` selects the landing row. Keep its tested commit, actual build version, CI run and raw samples together. The 0.7.2 row uses the pre-release binaries from `ef9e035`, before only the version and changelog changed. The `mdvuEvidence` field selects the separate four-document study on the performance page. The 0.7.1 study used the signed and notarized Universal application. For each cache state, Mermaid includes all 15 measured starts (three initial runs and twelve in an alternating comparison), Heavy has three starts, Light and Complete have one each. The performance page shows the medians and ranges. Timing uses WebKit readiness. The 6 December series used screen frames. The other seven apps use `mdvu/data/verification-2026-10-19.json`, with `full-pass-performance.json` as a fallback. `diagram-compatibility.json` preserves their original 73-case results. Competitor results are macOS-only. The full study has 136/192 qualified startup cells and 135/192 verified EOF passes. The detailed page and report retain missing outcomes and historical methods.
+| View | Evidence | Interpretation |
+| --- | --- | --- |
+| Landing comparison | [0.7.2 comparison](mdvu/data/comparison-0.7.2.json) selected by `mdvuComparison` | Pre-release binaries from `ef9e035`. The final changes were version and changelog edits. Mac and Windows share one diagram count. |
+| Performance page | `mdvuEvidence` in [comparison.json](mdvu/data/comparison.json) | Signed, notarized 0.7.1 Universal app. For each cache state there are 15 Mermaid starts, three Heavy starts and one each for Light and Complete. |
+| Gallery | [Gallery manifest](mdvu/data/diagram-gallery.json) and [current fixture](mdvu/data/test-diagrams-current.md) | Keep the verification build and CI record with the exported SVGs. |
+| Historical comparison | [73-case fixture](mdvu/data/test-diagrams.md) and [compatibility results](mdvu/data/diagram-compatibility.json) | The seven other apps were measured on macOS only. |
+
+The landing table shows the fastest warm Mermaid start. Windows memory is the median of three private working set samples. Mac memory is physical footprint. The performance page instead reports medians and ranges. It times WebKit readiness, while the 6 December series used screen frames. Keep the original denominators for the full study (136/192 qualified startup cells and 135/192 verified end-of-file passes). Missing measurements are not zeroes.
 
 For competitors, `comparison.json` supplies display names and optional `reportedResults.firstMermaidMs` and `reportedResults.ramMiB` overrides for the landing table. Installed sizes come from the measurement file. Raw recordings remain outside site assets.
 

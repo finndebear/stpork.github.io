@@ -2,6 +2,12 @@
 
 This checkout builds the English and Russian site. Start at the repository root with `git status --short --branch`. The site builds from the committed data with Python 3 and Node.js. The [application](https://github.com/stpork/mdvu) is a separate repository. A sibling checkout is only needed when deliberately syncing application evidence.
 
+## Trace a discrepancy before changing data
+
+- A stale installer starts in `mdvu/data/release.json`. Check the versioned URL, byte length, digest and matching stable alias in `scripts/update-release.py`. A release refresh calls GitHub and writes the manifest. Ordinary page work uses the committed file.
+- A wrong benchmark starts with the selector in `mdvu/data/comparison.json`. The landing row, performance study and gallery can refer to three different builds. Changing the download version must not relabel old measurements. Keep missing observations, platform labels and sample counts explicit.
+- A mismatched diagram starts with the gallery manifest, the exported SVG and the downloadable fixture. Compare the fixture against its CI revision before using `scripts/sync-app-docs.py`. Do not replace the historical 73-case input with the current catalogue.
+
 ## Edit and verify
 
 - Edit templates and translated copy in `scripts/build.py`, styles in `mdvu/assets/site.css`, and interactions in `mdvu/assets/site.js` and `theme.js`. Keep both languages, themes, links and keyboard controls working.
@@ -24,4 +30,4 @@ For UI changes serve the **repository root** with `python3 -m http.server 8765 -
 
 Target `develop` for routine changes. Before merging, verify that [Pages CI](.github/workflows/pages.yml) passed on the current PR head. One completed CodeRabbit review of the current changes is enough. If CodeRabbit is unavailable in CI, run it locally. If the local CLI is unavailable, use the CI review alone. If both are unavailable, including due to rate limits, proceed once the required CI tests pass. Recheck after each push.
 
-Publication is separate. Only a run on `main` deploys Pages. Update `mdvu/data/release.json` with `python3 scripts/update-release.py` for a published application release. Keep installer URLs and checksums tied to the public release.
+Publication requires an explicit request. Only `stpork/stpork.github.io` on `main` can deploy Pages. A successful build on a fork or on `develop` verifies the artifact only. Preserve both STPlayer redirects and the deployed path list in [pages.yml](.github/workflows/pages.yml). Update `mdvu/data/release.json` with `python3 scripts/update-release.py` for a published application release. Keep installer URLs and checksums tied to the public release.
